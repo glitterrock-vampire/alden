@@ -17,6 +17,35 @@
   overflow-x: hidden;
 }
 
+.about-skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 1000;
+  transform: translateY(-160%);
+  padding: 10px 14px;
+  background: var(--about-text);
+  color: var(--about-bg);
+  font-family: 'Roboto Mono', monospace;
+  font-size: 11px;
+  text-decoration: none;
+  transition: transform 180ms ease;
+}
+
+.about-skip-link:focus {
+  transform: translateY(0);
+}
+
+.about-page a:focus-visible {
+  outline: 2px solid var(--about-gold);
+  outline-offset: 5px;
+}
+
+.about-page #studio,
+.about-page #careers {
+  scroll-margin-top: 24px;
+}
+
 /* =========================================================
    GLOBAL
    ========================================================= */
@@ -60,8 +89,7 @@
 .about-page .about-principle > span,
 .about-page .about-position__type,
 .about-page .about-position__side > span,
-.about-page .about-position__side a,
-.about-page .about-cta__link {
+.about-page .about-position__side a {
   font-size: 0.8rem;
 }
 
@@ -551,59 +579,6 @@
   gap: 15px;
   color: var(--about-gold);
 }
-
-/* =========================================================
-   CTA
-   ========================================================= */
-
-/*
-.about-cta {
-  padding: 180px 0 190px;
-  background: var(--about-text);
-  color: var(--about-bg);
-}
-
-.about-cta .about-eyebrow {
-  color: rgba(244, 241, 234, 0.5);
-}
-
-.about-cta h2 {
-  margin: 45px 0 70px;
-  font-family: 'Koulen', sans-serif;
-  font-size: clamp(100px, 15vw, 240px);
-  font-weight: 400;
-  line-height: 0.78;
-  letter-spacing: -0.035em;
-}
-
-.about-cta__link {
-  display: inline-flex;
-  align-items: center;
-  gap: 20px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid rgba(244, 241, 234, 0.35);
-  color: var(--about-bg);
-  font-family: 'Roboto Mono', monospace;
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-decoration: none;
-  text-transform: uppercase;
-  transition:
-    gap 250ms ease,
-    color 250ms ease,
-    border-color 250ms ease;
-}
-
-.about-cta__link span {
-  font-size: 18px;
-}
-
-.about-cta__link:hover {
-  gap: 28px;
-  border-color: var(--about-gold);
-  color: var(--about-gold);
-}
-*/
 
 /* =========================================================
    TABLET

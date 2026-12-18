@@ -40,6 +40,12 @@ const studios = [
     subtitle: 'Affordable homes for Jamaica. Steel frames, container homes, and blueprint packages.',
     tags: 'Affordable Homes · Steel Frames · Coming 2026',
   },
+  {
+    image: '/images/alden-haulage.svg',
+    title: 'Alden Haulage',
+    subtitle: 'Heavy freight and truck wreckage recovery across Jamaica, dispatched from Kingston.',
+    tags: 'Freight · Wreckage Recovery · Kingston, Jamaica',
+  },
 ];
 
 export default function Home() {

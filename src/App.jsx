@@ -46,7 +46,7 @@ function Home() {
     <div className="bg-background min-h-screen">
       <Navbar />
       <HeroSection />
-      <MarqueeStrip text="TECHNOLOGY · INNOVATION · DESIGN · FARM · BUILD · FLOW · KINGSTON, JA ·" />
+      <MarqueeStrip text="TECHNOLOGY · INNOVATION · DESIGN · FARM · BUILD · HAULAGE · SPRINGS · KINGSTON, JA ·" />
       <EcosystemSection />
       <AboutSection />
       <Footer />

@@ -55,6 +55,15 @@ const projects = [
     href: "#ecosystem",
     year: "2026",
   },
+  {
+    id: 7,
+    title: "ALDEN'S HAULAGE",
+    subtitle: 'Freight · Wreckage Recovery · Kingston, Jamaica',
+    tag: 'H',
+    image: '/images/alden-haulage.svg',
+    href: '/haulage.html',
+    year: '2026',
+  },
 ];
 
 export default function ProjectsShowcase() {

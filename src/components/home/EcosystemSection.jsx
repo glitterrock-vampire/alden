@@ -27,6 +27,17 @@ const products = [
   },
   {
     num: '05',
+    name: "ALDEN'S HAULAGE",
+    label: 'Alden Haulage',
+    desc: 'Heavy freight and truck wreckage recovery across Jamaica, dispatched from Kingston.',
+    tags: ['Freight', 'Wreckage Recovery', 'Kingston, Jamaica'],
+    status: 'Preview',
+    domain: '/haulage.html',
+    reloadDocument: true,
+    image: '/images/alden-haulage.svg',
+  },
+  {
+    num: '06',
     name: "ALDEN'S SPRINGS",
     label: "Alden Springs",
     desc: 'Water tracking & irrigation systems for sustainable farming and residential use.',
@@ -110,7 +121,7 @@ export default function EcosystemSection() {
             viewport={{ once: true }}
             className="text-sm md:text-base text-muted-foreground font-body leading-relaxed max-w-xs"
           >
-            A constellation of ventures — each solving real problems across technology, agriculture, construction, and sustainability.
+            A constellation of ventures — solving real problems across technology, agriculture, construction, logistics, and sustainability.
           </motion.p>
         </div>
       </div>
@@ -127,7 +138,11 @@ export default function EcosystemSection() {
               viewport={{ once: true, margin: '-40px' }}
               className="ecosystem-card group relative bg-background border border-border rounded-lg overflow-hidden hover:border-accent/50 transition-all duration-500"
             >
-              <Link to={product.domain} className="ecosystem-card__link block h-full">
+              <Link
+                to={product.domain}
+                reloadDocument={product.reloadDocument}
+                className="ecosystem-card__link block h-full"
+              >
               {/* Image */}
               <div className="relative h-48 md:h-56 overflow-hidden">
                 <img

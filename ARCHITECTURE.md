@@ -80,6 +80,13 @@ Each venture is a standalone React project deployed to its own domain, linked fr
   - Coming soon countdown
 - **Link from hub**: /build → redirects to alden-build.com
 
+### 6. ALDEN'S HAULAGE
+- **Path**: /haulage.html
+- **Purpose**: Heavy freight and truck wreckage recovery across Jamaica
+- **Base**: Kingston
+- **Experience**: Interactive 3D truck, trailer selection, lane estimator, and quote preview
+- **Status**: New service preview; sample rates and specs must be confirmed before launch
+
 ## Navigation Structure
 
 ```
@@ -95,6 +102,7 @@ ALDEN ONE (alden-one.com) - Main Hub
 │   ├── /farm → alden-farm.com
 │   ├── /build → alden-build.com
 │   ├── /springs → alden-springs.com
+│   ├── /haulage.html → ALDEN'S HAULAGE
 │   └── /studios/photo-studio/services → alden-studio.com
 │
 ├── Portfolio
@@ -112,7 +120,8 @@ Separate Venture Domains
 ├── alden-farm.com (ALDEN FARMS)
 ├── alden-studio.com (ALDEN PHOTO STUDIO)
 ├── alden-springs.com (ALDEN SPRINGS)
-└── alden-build.com (ALDEN BUILD)
+├── alden-build.com (ALDEN BUILD)
+└── /haulage.html (ALDEN'S HAULAGE preview)
 ```
 
 ## Design System per Venture

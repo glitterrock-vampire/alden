@@ -115,50 +115,55 @@ export default function WhoWeArePage() {
     <div className="about-page">
       <Navbar />
 
-      {/* HERO */}
-      <header className="about-hero">
-        <div className="about-container">
-          <motion.div
-            className="about-hero__content"
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{
-              duration: 0.8,
-              ease: 'easeOut',
-            }}
-          >
-            <p className="about-eyebrow">
-              Independent studio · Based in the Caribbean
-            </p>
+      <a className="about-skip-link" href="#main-content">
+        Skip to content
+      </a>
 
-            <h1 className="about-hero__title">ALDEN</h1>
-
-            <div className="about-hero__bottom">
-              <p className="about-hero__statement">
-                Creative technology
-                <br />
-                for a world that
-                <br />
-                keeps moving.
+      <main id="main-content">
+        {/* HERO */}
+        <header className="about-hero">
+          <div className="about-container">
+            <motion.div
+              className="about-hero__content"
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                duration: 0.8,
+                ease: 'easeOut',
+              }}
+            >
+              <p className="about-eyebrow">
+                Independent studio · Based in the Caribbean
               </p>
 
-              <div className="about-hero__meta">
-                <p>Strategy / Design / Engineering</p>
+              <h1 className="about-hero__title">ALDEN</h1>
 
-                <a
-                  className="about-arrow-link"
-                  href={isCareersPage ? '#careers' : '#studio'}
-                >
-                  {isCareersPage ? 'View careers' : 'Explore the studio'}
-                  <span aria-hidden="true">↓</span>
-                </a>
+              <div className="about-hero__bottom">
+                <p className="about-hero__statement">
+                  Creative technology
+                  <br />
+                  for a world that
+                  <br />
+                  keeps moving.
+                </p>
+
+                <div className="about-hero__meta">
+                  <p>Strategy / Design / Engineering</p>
+
+                  <a
+                    className="about-arrow-link"
+                    href={isCareersPage ? '#careers' : '#studio'}
+                  >
+                    {isCareersPage ? 'View careers' : 'Explore the studio'}
+                    <span aria-hidden="true">↓</span>
+                  </a>
+                </div>
               </div>
-            </div>
-          </motion.div>
+            </motion.div>
 
-          <div className="about-hero__line" />
-        </div>
-      </header>
+            <div className="about-hero__line" />
+          </div>
+        </header>
 
       {/* STUDIO */}
       <section id="studio" className="about-section about-studio">
@@ -377,25 +382,7 @@ export default function WhoWeArePage() {
         </div>
       </section>
 
-      {/* CTA */}
-      {/* <section className="about-cta">
-        <div className="about-container">
-          <p className="about-eyebrow">
-            Have a project in mind?
-          </p>
-
-          <h2>
-            Let's make
-            <br />
-            something useful.
-          </h2>
-
-          <a href="/contact" className="about-cta__link">
-            Start a conversation
-            <span>↗</span>
-          </a>
-        </div>
-      </section> */}
+      </main>
 
       <Footer />
     </div>

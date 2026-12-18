@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 
-export default function MarqueeStrip({ text = "TECHNOLOGY · INNOVATION · DESIGN · FARM · BUILD · FLOW · KINGSTON, JA ·" }) {
+export default function MarqueeStrip({ text = "TECHNOLOGY · INNOVATION · DESIGN · FARM · BUILD · HAULAGE · SPRINGS · KINGSTON, JA ·" }) {
   return (
     <div className="bg-background py-4 overflow-hidden border-y border-border">
       <motion.div

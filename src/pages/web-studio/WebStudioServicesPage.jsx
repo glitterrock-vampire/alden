@@ -20,7 +20,7 @@ const CLIENT_PROJECTS = WEB_PORTFOLIO_PROJECTS.filter(
   (project) => project.filter !== 'ecosystem'
 );
 
-const ALDEN_BUILD_PROJECTS = WEB_PORTFOLIO_PROJECTS.filter(
+const ALDEN_VENTURE_PROJECTS = WEB_PORTFOLIO_PROJECTS.filter(
   (project) => project.filter === 'ecosystem'
 );
 
@@ -125,6 +125,7 @@ function useScrollReveal(rootRef, dependency) {
  *     href: string;
  *     image: string;
  *     filter?: string;
+ reloadDocument?: boolean;
  *   };
  * }} props
  */
@@ -155,6 +156,7 @@ function PortfolioPreview({ project }) {
  *     href: string;
  *     image: string;
  *     filter?: string;
+ *     reloadDocument?: boolean;
  *   };
  *   revealIndex: number;
  *   mosaic?: boolean;
@@ -167,7 +169,7 @@ function PortfolioCard({
 }) {
   const external = isExternalLink(project.href);
 
-  const CardLink = external ? 'a' : Link;
+  const CardLink = external || project.reloadDocument ? 'a' : Link;
 
   const destinationProps = external
     ? {
@@ -175,6 +177,10 @@ function PortfolioCard({
         target: '_blank',
         rel: 'noopener noreferrer',
       }
+    : project.reloadDocument
+      ? {
+          href: project.href,
+        }
     : {
         to: project.href,
       };
@@ -565,7 +571,7 @@ export default function WebStudioServicesPage() {
       </section>
 
       {/* =====================================================
-          ALDEN BUILDS
+          ALDEN VENTURES
       ====================================================== */}
 
       <section
@@ -585,17 +591,17 @@ export default function WebStudioServicesPage() {
             aria-label="ALDEN venture projects"
           >
             <div className="alden-builds-index">
-              <span>ALDEN / BUILDS</span>
+              <span>ALDEN / VENTURES</span>
               <span>
                 {String(
-                  ALDEN_BUILD_PROJECTS.length
+                  ALDEN_VENTURE_PROJECTS.length
                 ).padStart(2, '0')}{' '}
                 PROJECTS
               </span>
             </div>
 
             <div className="portfolio-card-grid alden-builds-grid">
-              {ALDEN_BUILD_PROJECTS.map(
+              {ALDEN_VENTURE_PROJECTS.map(
                 (project, index) => (
                   <PortfolioCard
                     key={project.id}
