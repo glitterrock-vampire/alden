@@ -60,8 +60,8 @@ const projects = [
     title: "ALDEN'S HAULAGE",
     subtitle: 'Freight · Wreckage Recovery · Kingston, Jamaica',
     tag: 'H',
-    image: '/images/alden-haulage.svg',
-    href: '/haulage.html',
+    image: '/images/alden-haulage-grid.jpg',
+    href: '/haulage',
     year: '2026',
   },
 ];

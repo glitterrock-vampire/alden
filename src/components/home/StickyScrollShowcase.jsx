@@ -13,8 +13,8 @@ function StudioSlide({ image, title, subtitle, tags, index, total }) {
   const domainMap = {
     "ALDEN'S FARM": 'http://localhost:5176',
     "ALDEN'S CONSTRUCTION": 'http://localhost:5175',
-    "ALDEN'S HAULAGE": '/haulage.html',
-    'Alden Haulage': '/haulage.html',
+    "ALDEN'S HAULAGE": '/haulage',
+    'Alden Haulage': '/haulage',
     'Photo Studio': 'http://localhost:5178',
     'Web Studio': '/portfolio/web',
   };

@@ -16,6 +16,7 @@ import WebStudioServicesPage from '@/pages/web-studio/WebStudioServicesPage';
 import WebStudioPackagesPage from '@/pages/web-studio/WebStudioPackagesPage';
 import CorePage from '@/pages/CorePage';
 import SpringsPage from '@/pages/SpringsPage';
+import HaulagePage from '@/pages/HaulagePage';
 
 // 3D pages — lazy loaded so Three.js/R3F never blocks initial render
 const FarmPage  = lazy(() => import('@/pages/FarmPage'));
@@ -84,6 +85,8 @@ export default function App() {
 
         <Route path="/spring"  element={<SpringsPage />} />
         <Route path="/springs" element={<SpringsPage />} />
+        <Route path="/haulage" element={<HaulagePage />} />
+        <Route path="/haulage.html" element={<Navigate replace to="/haulage" />} />
         <Route path="/studios/photo-studio/services"  element={<PhotoStudioServicesPage />} />
         <Route path="/studios/photo-studio/packages"  element={<PhotoStudioPackagesPage />} />
         <Route path="/about/who-we-are" element={<WhoWeArePage />} />

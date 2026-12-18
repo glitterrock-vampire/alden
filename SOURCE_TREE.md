@@ -46,6 +46,7 @@ alden-one/                          # Main hub repository (alden-one.com)
 │   │   ├── EcosystemPage.jsx    # Ecosystem overview
 │   │   ├── WhoWeArePage.jsx     # About/Who We Are page
 │   │   ├── CorePage.jsx         # Core portfolio page
+│   │   ├── HaulagePage.jsx      # Interactive Haulage page
 │   │   ├── PhotographyPortfolioPage.jsx  # Photography portfolio
 │   │   ├── WebPortfolioPage.jsx # Web portfolio
 │   │   ├── PhotoStudioServicesPage.jsx   # Photo Studio services
@@ -132,7 +133,7 @@ alden-one/                          # Main hub repository (alden-one.com)
 /                           → Home (Hero + Studios + Ecosystem + Core + About)
 /studios                   → Studios hub (links to venture domains)
 /ecosystem                 → Ecosystem overview (links to venture domains)
-/haulage.html              → ALDEN'S HAULAGE preview (freight, recovery, lane estimator)
+/haulage                   → ALDEN'S HAULAGE React page (freight, recovery, lane estimator)
 /farm                      → Redirects to alden-farm.com
 /build                     → Redirects to alden-build.com
 /springs                   → Redirects to alden-springs.com
@@ -149,7 +150,7 @@ alden-farm.com             → ALDEN FARMS standalone site
 alden-studio.com           → ALDEN PHOTO STUDIO standalone site
 alden-springs.com          → ALDEN SPRINGS standalone site
 alden-build.com            → ALDEN BUILD standalone site
-/haulage.html              → ALDEN'S HAULAGE standalone preview page
+/haulage                   → ALDEN'S HAULAGE React page
 ```
 
 ## Component Hierarchy

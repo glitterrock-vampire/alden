@@ -152,7 +152,7 @@ export default function Navbar({ farmActions }) {
         'farm',
         'build',
         'springs',
-        'haulage.html',
+        'haulage',
       ].includes(currentPage);
     }
 
@@ -277,8 +277,7 @@ export default function Navbar({ farmActions }) {
                 </div>
 
                 <Link
-                  to="/haulage.html"
-                  reloadDocument
+                  to="/haulage"
                   className="dropdown-item"
                 >
                   ALDEN'S HAULAGE

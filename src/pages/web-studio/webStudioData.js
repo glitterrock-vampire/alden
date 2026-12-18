@@ -220,8 +220,8 @@ export const WEB_PORTFOLIO_PROJECTS = [
   { id: 10, title: 'TOBAGO EAST MEDICAL SERVICES', category: 'HEALTHCARE PLATFORM', filter: 'fullstack', services: ['Digital Transformation', 'Website Development', 'Automation & Integration', 'Help Desk Solution', 'Cloud Hosting', 'Quality Assurance', 'Load Testing'], href: 'https://tobago-medical-hub.vercel.app/', image: '/images/tobago-medical-hub.svg' },
   { id: 7, title: 'ALDEN FARM', category: 'ECOSYSTEM / AGRICULTURE', filter: 'ecosystem', href: '/farm', image: 'https://media.base44.com/images/public/69ee1b9c56c5f45aaae16bea/bc9876621_generated_c9f73a67.png' },
   { id: 8, title: 'ALDEN BUILD', category: 'ECOSYSTEM / CONSTRUCTION', filter: 'ecosystem', href: '/build', image: 'https://media.base44.com/images/public/69ee1b9c56c5f45aaae16bea/50c3d2b40_generated_95198927.png' },
-  { id: 11, title: 'ALDEN HAULAGE', category: 'ECOSYSTEM / LOGISTICS', filter: 'ecosystem', href: '/haulage.html', reloadDocument: true, image: '/images/alden-haulage.svg' },
-  { id: 9, title: 'ALDEN SPRINGS', category: 'ECOSYSTEM / WATER', filter: 'ecosystem', href: '/springs', image: 'https://media.base44.com/images/public/69ee1b9c56c5f45aaae16bea/9633f1d94_generated_82c4a200.png' },
+  { id: 11, title: 'ALDEN HAULAGE', category: 'ECOSYSTEM / LOGISTICS', filter: 'ecosystem', href: '/haulage', image: '/images/alden-haulage-grid.jpg' },
+  { id: 9, title: 'ALDEN SPRINGS', category: 'ECOSYSTEM / WATER', filter: 'ecosystem', href: '/springs', image: '/images/alden-springs-grid.jpg' },
 ];
 
 export const PORTFOLIO_FILTERS = [

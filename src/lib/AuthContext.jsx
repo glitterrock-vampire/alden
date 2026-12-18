@@ -41,7 +41,7 @@ const studios = [
     tags: 'Affordable Homes · Steel Frames · Coming 2026',
   },
   {
-    image: '/images/alden-haulage.svg',
+    image: '/images/alden-haulage-grid.jpg',
     title: 'Alden Haulage',
     subtitle: 'Heavy freight and truck wreckage recovery across Jamaica, dispatched from Kingston.',
     tags: 'Freight · Wreckage Recovery · Kingston, Jamaica',

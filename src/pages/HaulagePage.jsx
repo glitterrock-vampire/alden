@@ -1,13 +1,36 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Alden's Haulage — Heavy freight, dispatched from Kingston</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/koulen@5/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/roboto-mono@5/latin-400.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/roboto-mono@5/latin-500.css">
-<style>
+import { useEffect, useMemo, useRef, useState } from 'react';
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import Footer from '@/components/home/Footer';
+
+/*
+  Alden's Haulage — single-file React component.
+  Dependencies: react, three  (npm i react three)
+  Usage: import AldensHaulage from './AldensHaulage'; render <AldensHaulage /> in your app.
+  Fonts (Koulen, Roboto Mono) load from the jsDelivr @import at the top of the CSS string.
+*/
+
+const $ = id => document.getElementById(id);
+const reduce = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Data (sample rates, replace with real ones) ---------- */
+const TRAILERS = {
+  van:     { label: 'Dry van', payload: '24 t', max: 24, length: '13.7 m', cap: '76 m³',         use: 'Pallets, retail', rate: 310 },
+  flatbed: { label: 'Flatbed', payload: '26 t', max: 26, length: '13.7 m', cap: 'Open deck',     use: 'Steel, timber',   rate: 290 },
+  reefer:  { label: 'Reefer',  payload: '22 t', max: 22, length: '13.4 m', cap: '−20 to +20 °C', use: 'Produce, dairy',  rate: 420 },
+  tanker:  { label: 'Tanker',  payload: '28 t', max: 28, length: '12.4 m', cap: '30,000 L',      use: 'Fuel, water',     rate: 380 },
+  wrecker: { label: 'Wrecker', payload: 'Up to 40 t', max: 40, length: '7 m boom', cap: '25 t winch', use: 'Breakdowns', rate: 450 },
+};
+const LANES = [
+  { name: 'Spanish Town', km: 22 }, { name: 'Mandeville', km: 90 }, { name: 'Ocho Rios', km: 95 },
+  { name: 'Port Antonio', km: 100 }, { name: 'Montego Bay', km: 190 }, { name: 'Negril', km: 260 },
+];
+
+const CSS = `
+@import url('https://cdn.jsdelivr.net/npm/@fontsource/koulen@5/index.css');
+@import url('https://cdn.jsdelivr.net/npm/@fontsource/roboto-mono@5/latin-400.css');
+@import url('https://cdn.jsdelivr.net/npm/@fontsource/roboto-mono@5/latin-500.css');
 /* Tokens ported from the Tailwind base layer (same HSL values). */
 :root{
   --background:0 0% 5%;--foreground:0 0% 96%;--card:0 0% 8%;--secondary:0 0% 12%;
@@ -24,12 +47,6 @@ img{max-width:100%;display:block}
 a,button,select,input,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--ws-gold);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
-
-<canvas id="scene" aria-hidden="true"></canvas>
-<style>
 #scene{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
 .no-webgl #scene{display:none}
 main,footer,.nav{position:relative;z-index:1}
@@ -41,19 +58,6 @@ main,footer,.nav{position:relative;z-index:1}
 .nav ul a{color:var(--ws-muted);font-size:.85rem;text-decoration:none}
 .nav ul a:hover{color:var(--ws-gold)}
 @media (max-width:560px){.nav ul{gap:1rem}.nav-brand{font-size:1.3rem}}
-</style>
-<header class="nav">
-  <a class="nav-brand" href="#home">Alden's <b>Haulage</b></a>
-  <nav aria-label="Primary"><ul>
-    <li><a href="#services">Services</a></li>
-    <li><a href="#lanes">Price a lane</a></li>
-    <li><a href="#contact">Contact</a></li>
-  </ul></nav>
-</header>
-
-<main>
-<!-- ============ HERO ============ -->
-<style>
 .web-packages-page{padding-bottom:0}
 .web-packages-hero{min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(8rem,14vw,11rem) 0 clamp(2rem,4vw,3.5rem);touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
 .web-packages-hero:active{cursor:grabbing}
@@ -77,33 +81,6 @@ main,footer,.nav{position:relative;z-index:1}
   .hero-specs{grid-template-columns:1fr 1fr}
   .web-packages-hero{padding-top:6rem}
 }
-</style>
-<section id="home" class="web-packages-page web-packages-hero" aria-label="Alden's Haulage">
-  <div class="wrap">
-    <h1 class="web-packages-title">Alden's <span>Haulage</span></h1>
-    <div class="web-packages-hero-row">
-      <p class="web-services-section-copy">Heavy freight and truck wreckage recovery across Jamaica, dispatched from Kingston. Pick a trailer or the wrecker, turn the truck, then price your job.</p>
-      <div class="web-packages-switch" role="group" aria-label="Trailer type" id="trailer-switch">
-        <button type="button" data-trailer="van" aria-pressed="true">Dry van</button>
-        <button type="button" data-trailer="flatbed" aria-pressed="false">Flatbed</button>
-        <button type="button" data-trailer="reefer" aria-pressed="false">Reefer</button>
-        <button type="button" data-trailer="tanker" aria-pressed="false">Tanker</button>
-        <button type="button" data-trailer="wrecker" aria-pressed="false">Wrecker</button>
-        <label><input type="checkbox" id="lights"> Headlights</label>
-      </div>
-    </div>
-    <dl class="hero-specs" id="specs" aria-live="polite">
-      <div><dt>Payload</dt><dd id="s-payload"></dd></div>
-      <div><dt>Length</dt><dd id="s-length"></dd></div>
-      <div><dt>Capacity</dt><dd id="s-cap"></dd></div>
-      <div><dt>Best for</dt><dd id="s-use"></dd></div>
-    </dl>
-    <p class="hero-hint">Drag to turn the truck, or use the left and right arrow keys. Scroll to drive.</p>
-  </div>
-</section>
-
-<!-- ============ SERVICES (pricing-page structure) ============ -->
-<style>
 .web-packages-grid-section{background:var(--ws-bg);padding-block:clamp(4.5rem,8vw,8rem);border-top:1px solid var(--ws-line);border-bottom:1px solid var(--ws-line)}
 .web-services-editorial-heading{margin-bottom:clamp(2.5rem,4vw,4rem)}
 .web-services-section-title{margin:0;max-width:18ch;font:clamp(2.4rem,5vw,4.5rem) / .9 var(--ws-display);text-transform:uppercase}
@@ -140,96 +117,6 @@ main,footer,.nav{position:relative;z-index:1}
 .web-package-card.is-wide .web-package-card__metrics{border-bottom:0;padding-bottom:0;margin-bottom:1.25rem}
 .web-package-card.is-wide .web-services-solid-link{margin-top:0}
 @media (max-width:1100px){.web-packages-grid{grid-template-columns:1fr}.web-package-card__head{min-height:0}.web-package-card.is-wide{display:flex}}
-</style>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="chk" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/></symbol></svg>
-<section id="services" class="web-packages-grid-section">
-  <div class="wrap">
-    <div class="web-services-editorial-heading">
-      <h2 class="web-services-section-title">Three ways to move freight</h2>
-      <p class="web-services-section-copy">Same drivers and same trailers on every service. You choose how often we show up.</p>
-    </div>
-    <div class="web-packages-grid">
-      <article class="web-package-card">
-        <div class="web-package-card__head">
-          <div class="web-package-card__meta"><span class="web-package-card__tag">Within the Corporate Area</span></div>
-          <h3>Local runs</h3>
-          <p class="web-package-card__price"><strong>From J$ 24,000</strong><span>per run</span></p>
-          <p class="web-package-card__summary">Port, warehouse and depot moves around Kingston and St. Catherine.</p>
-        </div>
-        <dl class="web-package-card__metrics">
-          <div><dt>Payload</dt><dd>Up to 24 t</dd></div>
-          <div><dt>Pickup</dt><dd>Same day</dd></div>
-        </dl>
-        <ul class="web-package-card__list">
-          <li><svg class="web-package-check"><use href="#chk"/></svg>Container and pallet moves</li>
-          <li><svg class="web-package-check"><use href="#chk"/></svg>Dry van or flatbed</li>
-          <li><svg class="web-package-check"><use href="#chk"/></svg>Driver waits during loading</li>
-        </ul>
-        <a class="web-services-solid-link" href="#lanes">Price a local run <span aria-hidden="true">↗</span></a>
-      </article>
-      <article class="web-package-card is-featured">
-        <div class="web-package-card__head">
-          <div class="web-package-card__meta"><span class="web-package-card__tag">Island-wide</span><span class="web-package-card__badge">Most booked</span></div>
-          <h3>Long haul</h3>
-          <p class="web-package-card__price"><strong>From J$ 58,000</strong><span>per trip</span></p>
-          <p class="web-package-card__summary">Kingston to Mandeville, Ocho Rios, Montego Bay, Negril and back.</p>
-        </div>
-        <dl class="web-package-card__metrics">
-          <div><dt>Payload</dt><dd>Up to 28 t</dd></div>
-          <div><dt>Trailers</dt><dd>All four</dd></div>
-        </dl>
-        <ul class="web-package-card__list">
-          <li><svg class="web-package-check"><use href="#chk"/></svg>Van, flatbed, reefer and tanker</li>
-          <li><svg class="web-package-check"><use href="#chk"/></svg>Return loads priced in</li>
-          <li><svg class="web-package-check"><use href="#chk"/></svg>Delivery confirmation on arrival</li>
-        </ul>
-        <a class="web-services-solid-link" href="#lanes">Price a long haul <span aria-hidden="true">↗</span></a>
-      </article>
-      <article class="web-package-card">
-        <div class="web-package-card__head">
-          <div class="web-package-card__meta"><span class="web-package-card__tag">Monthly contract</span></div>
-          <h3>Dedicated</h3>
-          <p class="web-package-card__price"><strong>Quoted per lane</strong><span>12-month term</span></p>
-          <p class="web-package-card__summary">A named truck and driver on your schedule, for regular supply runs.</p>
-        </div>
-        <dl class="web-package-card__metrics">
-          <div><dt>Schedule</dt><dd>Fixed days</dd></div>
-          <div><dt>Rate</dt><dd>Locked</dd></div>
-        </dl>
-        <ul class="web-package-card__list">
-          <li><svg class="web-package-check"><use href="#chk"/></svg>Same truck, same driver</li>
-          <li><svg class="web-package-check"><use href="#chk"/></svg>Fuel price held for the term</li>
-          <li><svg class="web-package-check"><use href="#chk"/></svg>Monthly invoice, one line per run</li>
-        </ul>
-        <a class="web-services-solid-link" href="#contact">Ask about a contract <span aria-hidden="true">↗</span></a>
-      </article>
-      <article class="web-package-card is-wide">
-        <div class="web-package-card__head">
-          <div class="web-package-card__meta"><span class="web-package-card__tag">Recovery, all hours</span><span class="web-package-card__badge">24 / 7</span></div>
-          <h3>Wreckage</h3>
-          <p class="web-package-card__price"><strong>Call-out from J$ 35,000</strong><span>plus per km towed</span></p>
-          <p class="web-package-card__summary">Recovery and towing for broken-down trucks, trailers and heavy equipment, anywhere on the island.</p>
-        </div>
-        <div>
-          <dl class="web-package-card__metrics">
-            <div><dt>Tows up to</dt><dd>40 t</dd></div>
-            <div><dt>Winch</dt><dd>25 t pull</dd></div>
-          </dl>
-          <ul class="web-package-card__list">
-            <li><svg class="web-package-check"><use href="#chk"/></svg>Boom and winch recovery</li>
-            <li><svg class="web-package-check"><use href="#chk"/></svg>Lift-and-tow, so drivetrains stay protected</li>
-            <li><svg class="web-package-check"><use href="#chk"/></svg>Roadside assist before towing</li>
-          </ul>
-        </div>
-        <a class="web-services-solid-link" href="#lanes" data-pick="wrecker">Price a wrecker job <span aria-hidden="true">↗</span></a>
-      </article>
-    </div>
-    <p class="web-packages-footnotes">Sample rates and specs for this preview. Replace them with Alden's real figures before launch.</p>
-  </div>
-</section>
-
-<!-- ============ LANE PLANNER ============ -->
-<style>
 #lanes{min-height:110vh;display:flex;align-items:center;padding-block:clamp(4rem,8vw,7rem)}
 .panel{width:min(100%,32rem);padding:1.75rem;border:1px solid var(--ws-line);background:hsl(0 0% 6% / .9);backdrop-filter:blur(6px)}
 .panel h2{margin:0 0 1.25rem;font:clamp(2rem,4vw,3rem) / .9 var(--ws-display);text-transform:uppercase}
@@ -250,34 +137,6 @@ main,footer,.nav{position:relative;z-index:1}
 #track{width:100%;height:auto;display:block;margin-top:.25rem}
 .fine{margin:.9rem 0 0;color:var(--ws-muted);font-size:.8rem;line-height:1.6}
 @media (max-width:560px){.estimate{grid-template-columns:1fr 1fr}.estimate div:last-child{grid-column:1/-1}}
-</style>
-<section id="lanes">
-  <div class="wrap">
-    <div class="panel">
-      <h2>Price a lane</h2>
-      <div class="field"><label for="trailer">Trailer</label>
-        <select id="trailer">
-          <option value="van">Dry van</option><option value="flatbed">Flatbed</option>
-          <option value="reefer">Reefer</option><option value="tanker">Tanker</option><option value="wrecker">Wrecker</option>
-        </select></div>
-      <div class="field"><label for="lane">From Kingston to</label>
-        <select id="lane"></select></div>
-      <div class="field"><label for="weight">Load weight</label>
-        <div class="range-row"><input type="range" id="weight" min="1" max="24" step="1" value="12"><output id="weight-out" for="weight">12 t</output></div></div>
-      <svg id="track" viewBox="0 0 480 64" role="img" aria-label="Route from Kingston"></svg>
-      <dl class="estimate" aria-live="polite">
-        <div><dt>Distance</dt><dd id="o-km"></dd></div>
-        <div><dt>Drive time</dt><dd id="o-time"></dd></div>
-        <div><dt>Estimate</dt><dd class="gold" id="o-price"></dd></div>
-      </dl>
-      <a class="web-services-solid-link" href="#contact" style="width:100%">Request this quote <span aria-hidden="true">↗</span></a>
-      <p class="fine">Distances are approximate road figures. Estimate uses sample rates in Jamaican dollars.</p>
-    </div>
-  </div>
-</section>
-
-<!-- ============ CONTACT ============ -->
-<style>
 #contact{min-height:100vh;display:flex;align-items:center;padding-block:clamp(4rem,8vw,7rem)}
 #contact .wrap{display:flex;justify-content:flex-end}
 .btn-row{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:.5rem}
@@ -285,115 +144,12 @@ main,footer,.nav{position:relative;z-index:1}
 .web-services-solid-link.ghost:hover{background:var(--ws-gold);color:hsl(var(--accent-foreground))}
 #form-status{min-height:1.4rem;margin:1rem 0 0;color:var(--ws-gold);font-size:.85rem;line-height:1.6}
 @media (max-width:809.98px){#contact .wrap{justify-content:flex-start}}
-footer{padding:2rem 0 2.5rem;border-top:1px solid var(--ws-line);background:var(--ws-bg);color:var(--ws-muted);font-size:.85rem}
-footer .wrap{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
-</style>
-<section id="contact">
-  <div class="wrap">
-    <form class="panel" id="quote-form" novalidate>
-      <h2>Book a truck</h2>
-      <div class="field"><label for="name">Name</label><input type="text" id="name" autocomplete="name"></div>
-      <div class="field"><label for="phone">Phone or WhatsApp</label><input type="tel" id="phone" autocomplete="tel"></div>
-      <div class="field"><label for="msg">What are you moving, and when?</label><textarea id="msg"></textarea></div>
-      <div class="btn-row">
-        <button class="web-services-solid-link" type="submit">Send request <span aria-hidden="true">↗</span></button>
-        <button class="web-services-solid-link ghost" type="button" id="copy-req">Copy request</button>
-      </div>
-      <p id="form-status" role="status"></p>
-    </form>
-  </div>
-</section>
-</main>
-<footer><div class="wrap"><span>Alden's Haulage, Kingston, Jamaica</span><span>Preview build. Rates and contact details are placeholders.</span></div></footer>
+`;
 
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"}}</script>
-<script type="module">
-import * as THREE from 'three';
-import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-
-const $ = id => document.getElementById(id);
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-/* ---------- Data ---------- */
-const TRAILERS = {
-  van:     {label:'Dry van', payload:'24 t', max:24, length:'13.7 m', cap:'76 m³',        use:'Pallets, retail',  rate:310},
-  flatbed: {label:'Flatbed', payload:'26 t', max:26, length:'13.7 m', cap:'Open deck',    use:'Steel, timber',    rate:290},
-  reefer:  {label:'Reefer',  payload:'22 t', max:22, length:'13.4 m', cap:'−20 to +20 °C', use:'Produce, dairy',   rate:420},
-  tanker:  {label:'Tanker',  payload:'28 t', max:28, length:'12.4 m', cap:'30,000 L',     use:'Fuel, water',      rate:380},
-  wrecker: {label:'Wrecker', payload:'Up to 40 t', max:40, length:'7 m boom', cap:'25 t winch', use:'Breakdowns',    rate:450},
-};
-const LANES = [
-  {name:'Spanish Town', km:22}, {name:'Mandeville', km:90}, {name:'Ocho Rios', km:95},
-  {name:'Port Antonio', km:100}, {name:'Montego Bay', km:190}, {name:'Negril', km:260},
-];
-
-/* ---------- UI state ---------- */
-const laneSel = $('lane');
-LANES.forEach((l,i) => laneSel.add(new Option(`${l.name} (${l.km} km)`, i)));
-laneSel.value = 4;
-let sceneApi = {setTrailer(){}, setLights(){}};
-
-function currentTrailer(){ return $('trailer').value; }
-function renderTrailer(){
-  const k = currentTrailer(), t = TRAILERS[k];
-  document.querySelectorAll('#trailer-switch [data-trailer]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.trailer === k)));
-  $('s-payload').textContent = t.payload; $('s-length').textContent = t.length;
-  $('s-cap').textContent = t.cap; $('s-use').textContent = t.use;
-  const w = $('weight'); w.max = t.max; if (+w.value > t.max) w.value = t.max;
-  sceneApi.setTrailer(k);
-  renderEstimate();
-}
-function renderEstimate(){
-  const t = TRAILERS[currentTrailer()], lane = LANES[+laneSel.value], load = +$('weight').value;
-  $('weight-out').textContent = load + ' t';
-  const hours = lane.km / 42 + 1;
-  const price = Math.round((12000 + lane.km * t.rate * (0.6 + 0.4 * load / t.max)) / 500) * 500;
-  $('o-km').textContent = lane.km + ' km';
-  $('o-time').textContent = '~' + (Math.round(hours * 2) / 2) + ' h';
-  $('o-price').textContent = 'J$ ' + price.toLocaleString('en-US');
-  drawTrack(lane);
-}
-function drawTrack(active){
-  const max = 260, x = km => 20 + (km / max) * 440;
-  let s = `<line x1="20" y1="30" x2="460" y2="30" stroke="hsl(0 0% 22%)" stroke-width="2"/>`;
-  s += `<line x1="20" y1="30" x2="${x(active.km)}" y2="30" stroke="hsl(35 90% 55%)" stroke-width="3"/>`;
-  s += `<circle cx="20" cy="30" r="5" fill="hsl(0 0% 96%)"/><text x="20" y="56" fill="hsl(0 0% 55%)" font-size="11" font-family="Roboto Mono,monospace">Kingston</text>`;
-  LANES.forEach(l => {
-    const on = l === active;
-    s += `<circle cx="${x(l.km)}" cy="30" r="${on ? 7 : 3.5}" fill="${on ? 'hsl(35 90% 55%)' : 'hsl(0 0% 40%)'}"/>`;
-  });
-  s += `<text x="${Math.min(x(active.km), 440)}" y="14" text-anchor="${active.km > 200 ? 'end' : 'middle'}" fill="hsl(0 0% 96%)" font-size="12" font-family="Roboto Mono,monospace">${active.name}</text>`;
-  $('track').innerHTML = s;
-}
-document.querySelectorAll('#trailer-switch [data-trailer]').forEach(b => b.addEventListener('click', () => {
-  $('trailer').value = b.dataset.trailer; renderTrailer();
-}));
-$('trailer').addEventListener('change', renderTrailer);
-document.querySelectorAll('[data-pick]').forEach(a => a.addEventListener('click', () => { $('trailer').value = a.dataset.pick; renderTrailer(); }));
-laneSel.addEventListener('change', renderEstimate);
-$('weight').addEventListener('input', renderEstimate);
-$('lights').addEventListener('change', () => sceneApi.setLights($('lights').checked));
-
-function requestText(){
-  const t = TRAILERS[currentTrailer()], l = LANES[+laneSel.value];
-  return `Quote request for Alden's Haulage\nName: ${$('name').value || '-'}\nPhone: ${$('phone').value || '-'}\nLane: Kingston to ${l.name} (${l.km} km)\nTrailer: ${t.label}, ${$('weight').value} t\nEstimate: ${$('o-price').textContent}\nNotes: ${$('msg').value || '-'}`;
-}
-$('quote-form').addEventListener('submit', e => {
-  e.preventDefault();
-  $('form-status').textContent = "This preview can't send messages yet. Use Copy request and paste it into WhatsApp or email.";
-});
-$('copy-req').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText(requestText()); $('form-status').textContent = 'Request copied.'; }
-  catch { $('form-status').textContent = "Couldn't copy. Select the fields above and copy them by hand."; }
-});
-
-renderTrailer();
-renderEstimate();
-
-/* ---------- 3D scene ---------- */
-try {
-  const canvas = $('scene');
+/* ---------- 3D scene (Three.js) ---------- */
+function createScene(canvas, initial){
+  const cleanups = []; let raf = 0;
+  const on = (t, f) => { addEventListener(t, f); cleanups.push(() => removeEventListener(t, f)); };
   const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -587,12 +343,10 @@ try {
   }
   tractor.traverse(o => { if (o.isMesh) o.castShadow = true; });
   trailerWheelStart = wheels.length;
-  let currentType = currentTrailer();
+  let currentType = initial.trailer;
   setTrailer(currentType);
-  sceneApi.setTrailer = t => { currentType = t; setTrailer(t); };
   let lightsT = 0, lightsV = 0;
-  sceneApi.setLights = on => { lightsT = on ? 1 : 0; };
-  sceneApi.setLights($('lights').checked);
+  lightsT = initial.lights ? 1 : 0;
   if (document.fonts && document.fonts.load) document.fonts.load("120px Koulen").then(() => setTrailer(currentType)).catch(() => {});
 
   /* ----- Camera keyframes by section ----- */
@@ -627,15 +381,15 @@ try {
 
   /* ----- Drag to turn ----- */
   let dragging = false, lastX = 0, yawT = 0, yaw = 0;
-  addEventListener('pointerdown', e => {
+  on('pointerdown', e => {
     if (e.target.closest('a,button,input,select,textarea,label')) return;
     if (!e.target.closest('#home')) return;
     dragging = true; lastX = e.clientX;
   });
-  addEventListener('pointermove', e => { if (dragging){ yawT -= (e.clientX-lastX)*.007; lastX = e.clientX; } });
-  addEventListener('pointerup', () => dragging = false);
-  addEventListener('pointercancel', () => dragging = false);
-  addEventListener('keydown', e => {
+  on('pointermove', e => { if (dragging){ yawT -= (e.clientX-lastX)*.007; lastX = e.clientX; } });
+  on('pointerup', () => dragging = false);
+  on('pointercancel', () => dragging = false);
+  on('keydown', e => {
     if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
     if (e.key === 'ArrowLeft') yawT += .3; if (e.key === 'ArrowRight') yawT -= .3;
   });
@@ -647,7 +401,7 @@ try {
     renderer.setPixelRatio(dpr); renderer.setSize(w, h, false);
     camera.aspect = w/h; camera.updateProjectionMatrix();
   }
-  addEventListener('resize', resize); resize();
+  on('resize', resize); resize();
   const mod = (a,n) => ((a%n)+n)%n;
 
   function frame(){
@@ -675,13 +429,266 @@ try {
     const tt = clock.elapsedTime;
     beacons.forEach((b,i) => b.material.emissiveIntensity = reduce ? 1.2 : .3 + 2.2*(Math.sin(tt*8 + i*Math.PI) > 0 ? 1 : 0));
     renderer.render(scene, camera);
-    requestAnimationFrame(frame);
+    raf = requestAnimationFrame(frame);
   }
   frame();
-} catch (err) {
-  console.warn('WebGL scene unavailable:', err);
-  document.body.classList.add('no-webgl');
+  return {
+    setTrailer: t => { currentType = t; setTrailer(t); },
+    setLights: on => { lightsT = on ? 1 : 0; },
+    dispose(){ cancelAnimationFrame(raf); cleanups.forEach(f => f()); renderer.dispose(); pmrem.dispose(); },
+  };
 }
-</script>
-</body>
-</html>
+
+/* ---------- Component ---------- */
+function Check() {
+  return <svg className="web-package-check"><use href="#chk" /></svg>;
+}
+
+function Track({ active }) {
+  const x = km => 20 + (km / 260) * 440;
+  return (
+    <svg id="track" viewBox="0 0 480 64" role="img" aria-label="Route from Kingston">
+      <line x1="20" y1="30" x2="460" y2="30" stroke="hsl(0 0% 22%)" strokeWidth="2" />
+      <line x1="20" y1="30" x2={x(active.km)} y2="30" stroke="hsl(35 90% 55%)" strokeWidth="3" />
+      <circle cx="20" cy="30" r="5" fill="hsl(0 0% 96%)" />
+      <text x="20" y="56" fill="hsl(0 0% 55%)" fontSize="11" fontFamily="Roboto Mono, monospace">Kingston</text>
+      {LANES.map(l => (
+        <circle key={l.name} cx={x(l.km)} cy="30" r={l === active ? 7 : 3.5} fill={l === active ? 'hsl(35 90% 55%)' : 'hsl(0 0% 40%)'} />
+      ))}
+      <text x={Math.min(x(active.km), 440)} y="14" textAnchor={active.km > 200 ? 'end' : 'middle'} fill="hsl(0 0% 96%)" fontSize="12" fontFamily="Roboto Mono, monospace">{active.name}</text>
+    </svg>
+  );
+}
+
+export default function AldensHaulage() {
+  const canvasRef = useRef(null);
+  const sceneRef = useRef(null);
+  const [trailer, setTrailer] = useState('van');
+  const [lights, setLights] = useState(false);
+  const [laneIdx, setLaneIdx] = useState(4);
+  const [weight, setWeight] = useState(12);
+  const [form, setForm] = useState({ name: '', phone: '', msg: '' });
+  const [status, setStatus] = useState('');
+  const [noGL, setNoGL] = useState(false);
+
+  useEffect(() => {
+    const previousTitle = document.title;
+    document.title = "Alden's Haulage | ALDEN";
+    return () => { document.title = previousTitle; };
+  }, []);
+
+  const t = TRAILERS[trailer];
+  const lane = LANES[laneIdx];
+  const load = Math.min(weight, t.max);
+  const est = useMemo(() => {
+    const hours = lane.km / 42 + 1;
+    const price = Math.round((12000 + lane.km * t.rate * (0.6 + 0.4 * load / t.max)) / 500) * 500;
+    return { km: lane.km + ' km', time: '~' + (Math.round(hours * 2) / 2) + ' h', price: 'J$ ' + price.toLocaleString('en-US') };
+  }, [lane, t, load]);
+
+  // Create the Three.js scene once.
+  useEffect(() => {
+    try {
+      sceneRef.current = createScene(canvasRef.current, { trailer, lights });
+    } catch (err) {
+      console.warn('WebGL scene unavailable:', err);
+      setNoGL(true);
+    }
+    return () => { sceneRef.current?.dispose(); sceneRef.current = null; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => { sceneRef.current?.setTrailer(trailer); }, [trailer]);
+  useEffect(() => { sceneRef.current?.setLights(lights); }, [lights]);
+
+  const pick = k => setTrailer(k);
+
+  const requestText = () =>
+    `Quote request for Alden's Haulage\nName: ${form.name || '-'}\nPhone: ${form.phone || '-'}\nLane: Kingston to ${lane.name} (${lane.km} km)\nTrailer: ${t.label}, ${load} t\nEstimate: ${est.price}\nNotes: ${form.msg || '-'}`;
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(requestText()); setStatus('Request copied.'); }
+    catch { setStatus("Couldn't copy. Select the fields above and copy them by hand."); }
+  };
+  const onSubmit = e => {
+    e.preventDefault();
+    setStatus("This preview can't send messages yet. Use Copy request and paste it into WhatsApp or email.");
+  };
+  const field = k => ({ value: form[k], onChange: e => setForm(f => ({ ...f, [k]: e.target.value })) });
+
+  return (
+    <div className={noGL ? 'no-webgl' : ''}>
+      <style>{CSS}</style>
+      <canvas id="scene" ref={canvasRef} aria-hidden="true" />
+      <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
+        <symbol id="chk" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="square" /></symbol>
+      </svg>
+
+      <header className="nav">
+        <a className="nav-brand" href="#home">Alden's <b>Haulage</b></a>
+        <nav aria-label="Primary"><ul>
+          <li><a href="#services">Services</a></li>
+          <li><a href="#lanes">Price a lane</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul></nav>
+      </header>
+
+      <main>
+        <section id="home" className="web-packages-page web-packages-hero" aria-label="Alden's Haulage">
+          <div className="wrap">
+            <h1 className="web-packages-title">Alden's <span>Haulage</span></h1>
+            <div className="web-packages-hero-row">
+              <p className="web-services-section-copy">Heavy freight and truck wreckage recovery across Jamaica, dispatched from Kingston. Pick a trailer or the wrecker, turn the truck, then price your job.</p>
+              <div className="web-packages-switch" role="group" aria-label="Trailer type" id="trailer-switch">
+                {Object.entries(TRAILERS).map(([k, v]) => (
+                  <button key={k} type="button" aria-pressed={trailer === k} onClick={() => pick(k)}>{v.label}</button>
+                ))}
+                <label><input type="checkbox" checked={lights} onChange={e => setLights(e.target.checked)} /> Headlights</label>
+              </div>
+            </div>
+            <dl className="hero-specs" aria-live="polite">
+              <div><dt>Payload</dt><dd>{t.payload}</dd></div>
+              <div><dt>Length</dt><dd>{t.length}</dd></div>
+              <div><dt>Capacity</dt><dd>{t.cap}</dd></div>
+              <div><dt>Best for</dt><dd>{t.use}</dd></div>
+            </dl>
+            <p className="hero-hint">Drag to turn the truck, or use the left and right arrow keys. Scroll to drive.</p>
+          </div>
+        </section>
+
+        <section id="services" className="web-packages-grid-section">
+          <div className="wrap">
+            <div className="web-services-editorial-heading">
+              <h2 className="web-services-section-title">Three ways to move freight</h2>
+              <p className="web-services-section-copy">Same drivers and same trailers on every service. You choose how often we show up.</p>
+            </div>
+            <div className="web-packages-grid">
+              <article className="web-package-card">
+                <div className="web-package-card__head">
+                  <div className="web-package-card__meta"><span className="web-package-card__tag">Within the Corporate Area</span></div>
+                  <h3>Local runs</h3>
+                  <p className="web-package-card__price"><strong>From J$ 24,000</strong><span>per run</span></p>
+                  <p className="web-package-card__summary">Port, warehouse and depot moves around Kingston and St. Catherine.</p>
+                </div>
+                <dl className="web-package-card__metrics">
+                  <div><dt>Payload</dt><dd>Up to 24 t</dd></div>
+                  <div><dt>Pickup</dt><dd>Same day</dd></div>
+                </dl>
+                <ul className="web-package-card__list">
+                  <li><Check />Container and pallet moves</li>
+                  <li><Check />Dry van or flatbed</li>
+                  <li><Check />Driver waits during loading</li>
+                </ul>
+                <a className="web-services-solid-link" href="#lanes">Price a local run <span aria-hidden="true">↗</span></a>
+              </article>
+
+              <article className="web-package-card is-featured">
+                <div className="web-package-card__head">
+                  <div className="web-package-card__meta"><span className="web-package-card__tag">Island-wide</span><span className="web-package-card__badge">Most booked</span></div>
+                  <h3>Long haul</h3>
+                  <p className="web-package-card__price"><strong>From J$ 58,000</strong><span>per trip</span></p>
+                  <p className="web-package-card__summary">Kingston to Mandeville, Ocho Rios, Montego Bay, Negril and back.</p>
+                </div>
+                <dl className="web-package-card__metrics">
+                  <div><dt>Payload</dt><dd>Up to 28 t</dd></div>
+                  <div><dt>Trailers</dt><dd>All four</dd></div>
+                </dl>
+                <ul className="web-package-card__list">
+                  <li><Check />Van, flatbed, reefer and tanker</li>
+                  <li><Check />Return loads priced in</li>
+                  <li><Check />Delivery confirmation on arrival</li>
+                </ul>
+                <a className="web-services-solid-link" href="#lanes">Price a long haul <span aria-hidden="true">↗</span></a>
+              </article>
+
+              <article className="web-package-card">
+                <div className="web-package-card__head">
+                  <div className="web-package-card__meta"><span className="web-package-card__tag">Monthly contract</span></div>
+                  <h3>Dedicated</h3>
+                  <p className="web-package-card__price"><strong>Quoted per lane</strong><span>12-month term</span></p>
+                  <p className="web-package-card__summary">A named truck and driver on your schedule, for regular supply runs.</p>
+                </div>
+                <dl className="web-package-card__metrics">
+                  <div><dt>Schedule</dt><dd>Fixed days</dd></div>
+                  <div><dt>Rate</dt><dd>Locked</dd></div>
+                </dl>
+                <ul className="web-package-card__list">
+                  <li><Check />Same truck, same driver</li>
+                  <li><Check />Fuel price held for the term</li>
+                  <li><Check />Monthly invoice, one line per run</li>
+                </ul>
+                <a className="web-services-solid-link" href="#contact">Ask about a contract <span aria-hidden="true">↗</span></a>
+              </article>
+
+              <article className="web-package-card is-wide">
+                <div className="web-package-card__head">
+                  <div className="web-package-card__meta"><span className="web-package-card__tag">Recovery, all hours</span><span className="web-package-card__badge">24 / 7</span></div>
+                  <h3>Wreckage</h3>
+                  <p className="web-package-card__price"><strong>Call-out from J$ 35,000</strong><span>plus per km towed</span></p>
+                  <p className="web-package-card__summary">Recovery and towing for broken-down trucks, trailers and heavy equipment, anywhere on the island.</p>
+                </div>
+                <div>
+                  <dl className="web-package-card__metrics">
+                    <div><dt>Tows up to</dt><dd>40 t</dd></div>
+                    <div><dt>Winch</dt><dd>25 t pull</dd></div>
+                  </dl>
+                  <ul className="web-package-card__list">
+                    <li><Check />Boom and winch recovery</li>
+                    <li><Check />Lift-and-tow, so drivetrains stay protected</li>
+                    <li><Check />Roadside assist before towing</li>
+                  </ul>
+                </div>
+                <a className="web-services-solid-link" href="#lanes" onClick={() => pick('wrecker')}>Price a wrecker job <span aria-hidden="true">↗</span></a>
+              </article>
+            </div>
+            <p className="web-packages-footnotes">Sample rates and specs for this preview. Replace them with Alden's real figures before launch.</p>
+          </div>
+        </section>
+
+        <section id="lanes">
+          <div className="wrap">
+            <div className="panel">
+              <h2>Price a lane</h2>
+              <div className="field"><label htmlFor="trailer">Trailer</label>
+                <select id="trailer" value={trailer} onChange={e => pick(e.target.value)}>
+                  {Object.entries(TRAILERS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
+                </select></div>
+              <div className="field"><label htmlFor="lane">From Kingston to</label>
+                <select id="lane" value={laneIdx} onChange={e => setLaneIdx(+e.target.value)}>
+                  {LANES.map((l, i) => <option key={l.name} value={i}>{`${l.name} (${l.km} km)`}</option>)}
+                </select></div>
+              <div className="field"><label htmlFor="weight">Load weight</label>
+                <div className="range-row">
+                  <input type="range" id="weight" min="1" max={t.max} step="1" value={load} onChange={e => setWeight(+e.target.value)} />
+                  <output htmlFor="weight">{load} t</output>
+                </div></div>
+              <Track active={lane} />
+              <dl className="estimate" aria-live="polite">
+                <div><dt>Distance</dt><dd>{est.km}</dd></div>
+                <div><dt>Drive time</dt><dd>{est.time}</dd></div>
+                <div><dt>Estimate</dt><dd className="gold">{est.price}</dd></div>
+              </dl>
+              <a className="web-services-solid-link" href="#contact" style={{ width: '100%' }}>Request this quote <span aria-hidden="true">↗</span></a>
+              <p className="fine">Distances are approximate road figures. Estimate uses sample rates in Jamaican dollars.</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="contact">
+          <div className="wrap">
+            <form className="panel" onSubmit={onSubmit} noValidate>
+              <h2>Book a truck</h2>
+              <div className="field"><label htmlFor="name">Name</label><input type="text" id="name" autoComplete="name" {...field('name')} /></div>
+              <div className="field"><label htmlFor="phone">Phone or WhatsApp</label><input type="tel" id="phone" autoComplete="tel" {...field('phone')} /></div>
+              <div className="field"><label htmlFor="msg">What are you moving, and when?</label><textarea id="msg" {...field('msg')} /></div>
+              <div className="btn-row">
+                <button className="web-services-solid-link" type="submit">Send request <span aria-hidden="true">↗</span></button>
+                <button className="web-services-solid-link ghost" type="button" onClick={copy}>Copy request</button>
+              </div>
+              <p id="form-status" role="status">{status}</p>
+            </form>
+          </div>
+        </section>
+      </main>
+      <Footer />
+    </div>
+  );
+}
