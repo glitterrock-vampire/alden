@@ -28,6 +28,25 @@ const LANES = [
   { name: 'Port Antonio', km: 100 }, { name: 'Montego Bay', km: 190 }, { name: 'Negril', km: 260 },
 ];
 
+const SERVICES = [
+  { tag: 'Within the Corporate Area', title: 'Local runs', price: 'From J$ 24,000', per: 'per run', trailer: 'van',
+    summary: 'Port, warehouse and depot moves around Kingston and St. Catherine.',
+    facts: ['Up to 24 t', 'Same-day pickup', 'Container and pallet moves', 'Driver waits during loading'],
+    cta: 'Price a local run', href: '#lanes' },
+  { tag: 'Island-wide', badge: 'Most booked', title: 'Long haul', price: 'From J$ 58,000', per: 'per trip', trailer: 'reefer',
+    summary: 'Kingston to Mandeville, Ocho Rios, Montego Bay, Negril and back.',
+    facts: ['Up to 28 t', 'Van, flatbed, reefer and tanker', 'Return loads priced in', 'Delivery confirmation on arrival'],
+    cta: 'Price a long haul', href: '#lanes' },
+  { tag: 'Monthly contract', title: 'Dedicated', price: 'Quoted per lane', per: '12-month term', trailer: 'tanker',
+    summary: 'A named truck and driver on your schedule, for regular supply runs.',
+    facts: ['Fixed days', 'Locked rate', 'Fuel price held for the term', 'One invoice line per run'],
+    cta: 'Ask about a contract', href: '#contact' },
+  { tag: 'Recovery, all hours', badge: '24 / 7', title: 'Wreckage', price: 'Call-out from J$ 35,000', per: 'plus per km towed', trailer: 'wrecker',
+    summary: 'Recovery and towing for broken-down trucks, trailers and heavy equipment, anywhere on the island.',
+    facts: ['Tows up to 40 t', '25 t winch pull', 'Boom and winch recovery', 'Lift-and-tow protects drivetrains', 'Roadside assist first'],
+    cta: 'Price a wrecker job', href: '#lanes' },
+];
+
 const CSS = `
 @import url('https://cdn.jsdelivr.net/npm/@fontsource/koulen@5/index.css');
 @import url('https://cdn.jsdelivr.net/npm/@fontsource/roboto-mono@5/latin-400.css');
@@ -73,7 +92,7 @@ main,.nav,.site-footer{position:relative;z-index:1}
 .web-packages-switch button[aria-pressed='true'],.web-packages-switch label:has(input:checked){border-color:var(--ws-gold);background:var(--ws-gold);color:hsl(var(--accent-foreground))}
 .web-packages-switch input{position:absolute;opacity:0;pointer-events:none}
 .web-packages-switch label:has(input:focus-visible){outline:2px solid var(--ws-gold);outline-offset:3px}
-.hero-specs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem 1.5rem;margin:1.75rem 0 0;padding:1rem 0 0;border-top:1px solid var(--ws-line)}
+.hero-specs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.75rem 1.5rem;margin:1.75rem 0 0;padding:1rem 0 0;border-top:1px solid var(--ws-line)}
 .hero-specs div{display:flex;flex-direction:column;gap:.3rem}
 .hero-specs dt{color:var(--ws-muted);font-size:.8rem;letter-spacing:.04em}
 .hero-specs dd{margin:0;font:1.5rem/1.1 var(--ws-display);letter-spacing:.02em}
@@ -94,7 +113,7 @@ main,.nav,.site-footer{position:relative;z-index:1}
 @media (max-width:420px){
   .web-packages-hero-row .web-services-section-copy{display:none}
 }
-.web-packages-grid-section{background:var(--ws-bg);padding-block:clamp(4.5rem,8vw,8rem);border-top:1px solid var(--ws-line);border-bottom:1px solid var(--ws-line)}
+.web-packages-grid-section{background:linear-gradient(hsl(0 0% 5% / 0),hsl(0 0% 5% / .6) 25%,hsl(0 0% 5% / .6));padding-block:clamp(4.5rem,8vw,8rem);border-top:1px solid var(--ws-line);border-bottom:1px solid var(--ws-line)}
 .web-services-editorial-heading{margin-bottom:clamp(2.5rem,4vw,4rem)}
 .web-services-section-title{margin:0;max-width:18ch;font:clamp(2.4rem,5vw,4.5rem) / .9 var(--ws-display);text-transform:uppercase}
 .web-services-editorial-heading .web-services-section-copy{margin-top:1.25rem;color:var(--ws-muted)}
@@ -130,6 +149,26 @@ main,.nav,.site-footer{position:relative;z-index:1}
 .web-package-card.is-wide .web-package-card__metrics{border-bottom:0;padding-bottom:0;margin-bottom:1.25rem}
 .web-package-card.is-wide .web-services-solid-link{margin-top:0}
 @media (max-width:1100px){.web-packages-grid{grid-template-columns:1fr}.web-package-card__head{min-height:0}.web-package-card.is-wide{display:flex}}
+/* Services as open rows. A hazard-stripe sweep and a moving road line play on hover. */
+.svc-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--ws-line)}
+.svc{position:relative;overflow:hidden;isolation:isolate;display:grid;grid-template-columns:minmax(13rem,1fr) 1.5fr auto;align-items:center;gap:1.5rem clamp(1.5rem,4vw,3.5rem);padding:clamp(1.5rem,3vw,2.5rem) clamp(.5rem,2vw,1.5rem);border-bottom:1px solid var(--ws-line);background:hsl(0 0% 5% / .72);backdrop-filter:blur(3px)}
+.svc-fill{position:absolute;inset:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(-45deg,hsl(var(--accent) / .16) 0 14px,transparent 14px 28px);transform:translateX(-101%);transition:transform .7s cubic-bezier(.22,1,.36,1)}
+.svc::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;opacity:0;background:repeating-linear-gradient(90deg,var(--ws-gold) 0 18px,transparent 18px 36px);background-size:36px 3px;animation:svc-road .5s linear infinite;transition:opacity .3s}
+@keyframes svc-road{to{background-position-x:36px}}
+.svc:hover .svc-fill,.svc:focus-within .svc-fill{transform:translateX(0)}
+.svc:hover::after,.svc:focus-within::after{opacity:1}
+.svc-tag{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-bottom:.9rem;color:var(--ws-muted);font-size:.8rem;letter-spacing:.06em}
+.svc h3{margin:0;font:clamp(2.6rem,5vw,4.6rem) / .85 var(--ws-display);text-transform:uppercase;transition:color .3s,translate .5s cubic-bezier(.22,1,.36,1)}
+.svc:hover h3{color:var(--ws-gold);translate:.5rem 0}
+.svc-price{display:flex;flex-wrap:wrap;gap:.5rem;align-items:baseline;margin:.9rem 0 0}
+.svc-price strong{color:var(--ws-gold);font:500 1.05rem/1.2 var(--ws-mono)}
+.svc-price span{color:var(--ws-muted);font-size:.8rem}
+.svc-body p{margin:0 0 1rem;max-width:36rem;color:hsl(0 0% 78%);line-height:1.65}
+.svc-facts{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;margin:0;padding:0;list-style:none;color:var(--ws-muted);font-size:.85rem}
+.svc-facts li{display:flex;align-items:center;gap:.5rem}
+.svc-facts .web-package-check{margin:0}
+@media (max-width:1000px){.svc{grid-template-columns:1fr}.svc .web-services-solid-link{justify-self:start}}
+@media (hover:none){.svc-fill{transform:translateX(-82%)}}
 #lanes{min-height:110vh;display:flex;align-items:center;padding-block:clamp(4rem,8vw,7rem)}
 .panel{width:min(100%,32rem);padding:1.75rem;border:1px solid var(--ws-line);background:hsl(0 0% 6% / .9);backdrop-filter:blur(6px)}
 .panel h2{margin:0 0 1.25rem;font:clamp(2rem,4vw,3rem) / .9 var(--ws-display);text-transform:uppercase}
@@ -376,6 +415,17 @@ function createScene(canvas, initial){
     m.userData = {side: i%2 ? 1 : -1, phase: i/SMOKE_N}; scene.add(m); smokes.push(m);
   }
 
+  /* Dust drifting past, plus speed streaks that appear as you scroll faster */
+  const DUST_N = isMobile() ? 140 : 320, STREAK_N = isMobile() ? 40 : 90;
+  const dustBase = Array.from({length:DUST_N}, () => ({x:(Math.random()<.5?-1:1)*(4.6+Math.random()*16), y:.2+Math.random()*7, z:Math.random()*SPAN, k:.6+Math.random()*1.2}));
+  const dustGeo = new THREE.BufferGeometry(); dustGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(DUST_N*3), 3));
+  const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({color:0xffd9a0, size:.09, transparent:true, opacity:.3, depthWrite:false, blending:THREE.AdditiveBlending}));
+  dust.frustumCulled = false; scene.add(dust);
+  const streakBase = Array.from({length:STREAK_N}, () => ({x:(Math.random()<.5?-1:1)*(4.4+Math.random()*9), y:.15+Math.random()*3.2, z:Math.random()*SPAN, len:2+Math.random()*5}));
+  const streakGeo = new THREE.BufferGeometry(); streakGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(STREAK_N*6), 3));
+  const streaks = new THREE.LineSegments(streakGeo, new THREE.LineBasicMaterial({color:0xf49e25, transparent:true, opacity:0, depthWrite:false, blending:THREE.AdditiveBlending}));
+  streaks.frustumCulled = false; scene.add(streaks);
+
   /* ----- Trailers ----- */
   function logoTexture({bg, fg, stripe, w=2048, h=450, transparent=false, ribs=false}){
     const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
@@ -621,6 +671,18 @@ function createScene(canvas, initial){
     dashes.forEach((d,i) => d.position.z = mod(i*3.2 - roll, SPAN) - 48);
     poles.forEach(p => p.position.z = mod(p.userData.i*8 - roll, SPAN) - 48);
 
+    /* dust and speed streaks */
+    { const dp = dustGeo.attributes.position.array;
+      for (let i=0;i<DUST_N;i++){ const d = dustBase[i];
+        dp[i*3] = d.x + Math.sin(tt*.4+i)*.3; dp[i*3+1] = d.y + Math.sin(tt*.7+i*1.7)*.2; dp[i*3+2] = mod(d.z - roll*d.k - tt*(reduce?0:.6), SPAN) - 48; }
+      dustGeo.attributes.position.needsUpdate = true;
+      dust.material.opacity = .22 + .3*sp;
+      const sp2 = streakGeo.attributes.position.array, L = 1 + sp*6;
+      for (let i=0;i<STREAK_N;i++){ const d = streakBase[i], z = mod(d.z - roll*1.8, SPAN) - 48;
+        sp2.set([d.x, d.y, z, d.x, d.y, z + d.len*L], i*6); }
+      streakGeo.attributes.position.needsUpdate = true;
+      streaks.material.opacity = reduce ? 0 : Math.min(.55, sp*.7); }
+
     /* body motion: idle shake, bounce, pitch under braking and acceleration, steering */
     if (!reduce){
       pitch = lerp(pitch, brakeV*.014 - accelV*.01, 1-Math.exp(-dt*6));
@@ -660,7 +722,7 @@ function createScene(canvas, initial){
   return {
     setTrailer: t => { currentType = t; setTrailer(t); },
     setLights: on => { lightsT = on ? 1 : 0; },
-    dispose(){ cancelAnimationFrame(raf); cleanups.forEach(f => f()); renderer.dispose(); pmrem.dispose(); },
+    dispose(){ cancelAnimationFrame(raf); dustGeo.dispose(); streakGeo.dispose(); cleanups.forEach(f => f()); renderer.dispose(); pmrem.dispose(); },
   };
 }
 
@@ -716,6 +778,20 @@ export default function AldensHaulage() {
     return () => { sceneRef.current?.dispose(); sceneRef.current = null; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // The 3D truck follows the page: each section or service row shows its own trailer, and the headlights come on at the end.
+  useEffect(() => {
+    if (!('IntersectionObserver' in window)) return undefined;
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        if (!en.isIntersecting) return;
+        const d = en.target.dataset;
+        if (d.trailer) setTrailer(d.trailer);
+        if (d.lights) setLights(d.lights === 'on');
+      });
+    }, { rootMargin: '-50% 0px -50% 0px' });
+    document.querySelectorAll('[data-trailer],[data-lights]').forEach(n => io.observe(n));
+    return () => io.disconnect();
+  }, []);
   useEffect(() => { sceneRef.current?.setTrailer(trailer); }, [trailer]);
   useEffect(() => { sceneRef.current?.setLights(lights); }, [lights]);
 
@@ -751,20 +827,15 @@ export default function AldensHaulage() {
       </header>
 
       <main>
-        <section id="home" className="web-packages-page web-packages-hero" aria-label="Alden's Haulage">
+        <section id="home" data-trailer="van" data-lights="off" className="web-packages-page web-packages-hero" aria-label="Alden's Haulage">
           <div className="wrap">
             <h1 className="web-packages-title">Alden's <span>Haulage</span></h1>
             <div className="hero-bottom">
             <div className="web-packages-hero-row">
-              <p className="web-services-section-copy">Heavy freight and truck wreckage recovery across Jamaica, dispatched from Kingston. Pick a trailer or the wrecker, turn the truck, then price your job.</p>
-              <div className="web-packages-switch" role="group" aria-label="Trailer type" id="trailer-switch">
-                {Object.entries(TRAILERS).map(([k, v]) => (
-                  <button key={k} type="button" aria-pressed={trailer === k} onClick={() => pick(k)}>{v.label}</button>
-                ))}
-                <label><input type="checkbox" checked={lights} onChange={e => setLights(e.target.checked)} /> Headlights</label>
-              </div>
+              <p className="web-services-section-copy">Heavy freight and truck wreckage recovery across Jamaica, dispatched from Kingston. Scroll to see each trailer and the wrecker at work, turn the truck, then price your job.</p>
             </div>
             <dl className="hero-specs" aria-live="polite">
+              <div><dt>Now showing</dt><dd>{t.label}</dd></div>
               <div><dt>Payload</dt><dd>{t.payload}</dd></div>
               <div><dt>Length</dt><dd>{t.length}</dd></div>
               <div><dt>Capacity</dt><dd>{t.cap}</dd></div>
@@ -777,89 +848,27 @@ export default function AldensHaulage() {
 
         <section id="services" className="web-packages-grid-section">
           <div className="wrap">
-            <div className="web-services-editorial-heading">
+            <div className="web-services-editorial-heading" data-trailer="flatbed" data-lights="off">
               <h2 className="web-services-section-title">Three ways to move freight</h2>
               <p className="web-services-section-copy">Same drivers and same trailers on every service. You choose how often we show up.</p>
             </div>
-            <div className="web-packages-grid">
-              <article className="web-package-card">
-                <div className="web-package-card__head">
-                  <div className="web-package-card__meta"><span className="web-package-card__tag">Within the Corporate Area</span></div>
-                  <h3>Local runs</h3>
-                  <p className="web-package-card__price"><strong>From J$ 24,000</strong><span>per run</span></p>
-                  <p className="web-package-card__summary">Port, warehouse and depot moves around Kingston and St. Catherine.</p>
-                </div>
-                <dl className="web-package-card__metrics">
-                  <div><dt>Payload</dt><dd>Up to 24 t</dd></div>
-                  <div><dt>Pickup</dt><dd>Same day</dd></div>
-                </dl>
-                <ul className="web-package-card__list">
-                  <li><Check />Container and pallet moves</li>
-                  <li><Check />Dry van or flatbed</li>
-                  <li><Check />Driver waits during loading</li>
-                </ul>
-                <a className="web-services-solid-link" href="#lanes">Price a local run <span aria-hidden="true">↗</span></a>
-              </article>
-
-              <article className="web-package-card is-featured">
-                <div className="web-package-card__head">
-                  <div className="web-package-card__meta"><span className="web-package-card__tag">Island-wide</span><span className="web-package-card__badge">Most booked</span></div>
-                  <h3>Long haul</h3>
-                  <p className="web-package-card__price"><strong>From J$ 58,000</strong><span>per trip</span></p>
-                  <p className="web-package-card__summary">Kingston to Mandeville, Ocho Rios, Montego Bay, Negril and back.</p>
-                </div>
-                <dl className="web-package-card__metrics">
-                  <div><dt>Payload</dt><dd>Up to 28 t</dd></div>
-                  <div><dt>Trailers</dt><dd>All four</dd></div>
-                </dl>
-                <ul className="web-package-card__list">
-                  <li><Check />Van, flatbed, reefer and tanker</li>
-                  <li><Check />Return loads priced in</li>
-                  <li><Check />Delivery confirmation on arrival</li>
-                </ul>
-                <a className="web-services-solid-link" href="#lanes">Price a long haul <span aria-hidden="true">↗</span></a>
-              </article>
-
-              <article className="web-package-card">
-                <div className="web-package-card__head">
-                  <div className="web-package-card__meta"><span className="web-package-card__tag">Monthly contract</span></div>
-                  <h3>Dedicated</h3>
-                  <p className="web-package-card__price"><strong>Quoted per lane</strong><span>12-month term</span></p>
-                  <p className="web-package-card__summary">A named truck and driver on your schedule, for regular supply runs.</p>
-                </div>
-                <dl className="web-package-card__metrics">
-                  <div><dt>Schedule</dt><dd>Fixed days</dd></div>
-                  <div><dt>Rate</dt><dd>Locked</dd></div>
-                </dl>
-                <ul className="web-package-card__list">
-                  <li><Check />Same truck, same driver</li>
-                  <li><Check />Fuel price held for the term</li>
-                  <li><Check />Monthly invoice, one line per run</li>
-                </ul>
-                <a className="web-services-solid-link" href="#contact">Ask about a contract <span aria-hidden="true">↗</span></a>
-              </article>
-
-              <article className="web-package-card is-wide">
-                <div className="web-package-card__head">
-                  <div className="web-package-card__meta"><span className="web-package-card__tag">Recovery, all hours</span><span className="web-package-card__badge">24 / 7</span></div>
-                  <h3>Wreckage</h3>
-                  <p className="web-package-card__price"><strong>Call-out from J$ 35,000</strong><span>plus per km towed</span></p>
-                  <p className="web-package-card__summary">Recovery and towing for broken-down trucks, trailers and heavy equipment, anywhere on the island.</p>
-                </div>
-                <div>
-                  <dl className="web-package-card__metrics">
-                    <div><dt>Tows up to</dt><dd>40 t</dd></div>
-                    <div><dt>Winch</dt><dd>25 t pull</dd></div>
-                  </dl>
-                  <ul className="web-package-card__list">
-                    <li><Check />Boom and winch recovery</li>
-                    <li><Check />Lift-and-tow, so drivetrains stay protected</li>
-                    <li><Check />Roadside assist before towing</li>
-                  </ul>
-                </div>
-                <a className="web-services-solid-link" href="#lanes" onClick={() => pick('wrecker')}>Price a wrecker job <span aria-hidden="true">↗</span></a>
-              </article>
-            </div>
+            <ul className="svc-list">
+              {SERVICES.map(v => (
+                <li key={v.title} className="svc" data-trailer={v.trailer} data-lights="off">
+                  <span className="svc-fill" aria-hidden="true" />
+                  <div>
+                    <div className="svc-tag"><span>{v.tag}</span>{v.badge && <span className="web-package-card__badge">{v.badge}</span>}</div>
+                    <h3>{v.title}</h3>
+                    <p className="svc-price"><strong>{v.price}</strong><span>{v.per}</span></p>
+                  </div>
+                  <div className="svc-body">
+                    <p>{v.summary}</p>
+                    <ul className="svc-facts">{v.facts.map(f => <li key={f}><Check />{f}</li>)}</ul>
+                  </div>
+                  <a className="web-services-solid-link" href={v.href} onClick={() => pick(v.trailer)}>{v.cta} <span aria-hidden="true">↗</span></a>
+                </li>
+              ))}
+            </ul>
             <p className="web-packages-footnotes">Sample rates and specs for this preview. Replace them with Alden's real figures before launch.</p>
           </div>
         </section>
@@ -893,7 +902,7 @@ export default function AldensHaulage() {
           </div>
         </section>
 
-        <section id="contact">
+        <section id="contact" data-lights="on">
           <div className="wrap">
             <form className="panel" onSubmit={onSubmit} noValidate>
               <h2>Book a truck</h2>
