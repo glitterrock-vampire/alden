@@ -22,7 +22,7 @@
 }
 
 .web-studio-page .web-services-wide-shell {
-  width: min(1500px, calc(100% - 96px));
+  width: min(1400px, calc(100% - 80px));
   margin-inline: auto;
   padding-inline: 0;
 }
@@ -1552,6 +1552,10 @@
    ============================================================ */
 
 @media (max-width: 520px) {
+  .web-studio-page .web-services-wide-shell {
+    width: calc(100% - 32px);
+  }
+
   .web-services-wide-shell {
     padding-inline: 1rem;
   }
