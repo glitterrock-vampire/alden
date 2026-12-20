@@ -1,21 +1,11 @@
-import { useRef, useMemo, Suspense } from 'react';
+import { useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { Float, Stars, useGLTF } from '@react-three/drei';
+import { Float, Stars } from '@react-three/drei';
+import { useReducedMotion } from 'framer-motion';
 import * as THREE from 'three';
-import AldenAvatar from './AldenAvatar.jsx';
-import { MODEL_PATHS } from './useAldenModel.js';
-
-// ─── GLB Crane (used if crane.glb is present) ────────────────────────────────
-
-function CraneGLB() {
-  const { scene } = useGLTF(MODEL_PATHS.crane);
-  const clone = useMemo(() => scene.clone(true), [scene]);
-  return <primitive object={clone} position={[0.8, 0, 0.3]} scale={1} castShadow />;
-}
-
-// ─── Procedural Crane ─────────────────────────────────────────────────────────
 
 function Crane() {
+  const reduceMotion = useReducedMotion();
   const armRef = useRef();
   const hookRef = useRef();
   const blockRef = useRef();
@@ -23,6 +13,7 @@ function Crane() {
   const hookDir = useRef(1);
 
   useFrame((state) => {
+    if (reduceMotion) return;
     const t = state.clock.elapsedTime;
     if (armRef.current) {
       armRef.current.rotation.y = Math.sin(t * 0.4) * 0.35;
@@ -85,20 +76,12 @@ function Crane() {
   );
 }
 
-// ─── GLB Building (used if building.glb is present) ──────────────────────────
-
-function BuildingGLB() {
-  const { scene } = useGLTF(MODEL_PATHS.building);
-  const clone = useMemo(() => scene.clone(true), [scene]);
-  return <primitive object={clone} position={[-0.6, 0, -0.2]} scale={1} castShadow receiveShadow />;
-}
-
-// ─── Procedural Building ──────────────────────────────────────────────────────
-
 function BuildingWIP() {
+  const reduceMotion = useReducedMotion();
   const buildingRef = useRef();
 
   useFrame((state) => {
+    if (reduceMotion) return;
     if (buildingRef.current) {
       buildingRef.current.rotation.y = Math.sin(state.clock.elapsedTime * 0.2) * 0.02;
     }
@@ -171,6 +154,7 @@ function ConstructionGround() {
 // ─── Floating material blocks ─────────────────────────────────────────────────
 
 function FloatingMaterials() {
+  const reduceMotion = useReducedMotion();
   const mats = [
     { pos: [-2.8, 0.5, 0.5], color: '#c9a96e', label: 'WOOD' },
     { pos: [-2.8, 0.5, -0.5], color: '#a8a49e', label: 'CONCRETE' },
@@ -179,7 +163,12 @@ function FloatingMaterials() {
   return (
     <>
       {mats.map((m, i) => (
-        <Float key={i} speed={1.5 + i * 0.3} rotationIntensity={0.4} floatIntensity={0.5}>
+        <Float
+          key={i}
+          speed={reduceMotion ? 0 : 1.5 + i * 0.3}
+          rotationIntensity={reduceMotion ? 0 : 0.4}
+          floatIntensity={reduceMotion ? 0 : 0.5}
+        >
           <mesh castShadow position={m.pos}>
             <boxGeometry args={[0.28, 0.28, 0.28]} />
             <meshStandardMaterial color={m.color} roughness={0.8} />
@@ -193,6 +182,8 @@ function FloatingMaterials() {
 // ─── Inner scene ─────────────────────────────────────────────────────────────
 
 function HeroScene() {
+  const reduceMotion = useReducedMotion();
+
   return (
     <>
       <color attach="background" args={['#050505']} />
@@ -206,28 +197,35 @@ function HeroScene() {
 
       <ConstructionGround />
 
-      {/* Building — GLB if available, procedural fallback */}
-      <Suspense fallback={<BuildingWIP />}>
-        <BuildingGLB />
-      </Suspense>
-
-      {/* Crane — GLB if available, procedural fallback */}
-      <Suspense fallback={<Crane />}>
-        <CraneGLB />
-      </Suspense>
+      <BuildingWIP />
+      <Crane />
 
       <FloatingMaterials />
 
-      {/* Builder avatar patrolling */}
-      <AldenAvatar
-        outfit="builder"
-        position={[-2.2, 0.68, 0.8]}
-        scale={0.62}
-        speech="Let's build!"
-        walkTarget={[-2.2, 0.68, 0.8]}
-      />
+      <CameraRig reduceMotion={reduceMotion} />
     </>
   );
+}
+
+function CameraRig({ reduceMotion }) {
+  useFrame((state) => {
+    if (reduceMotion) return;
+    const targetX = state.pointer.x * 0.35;
+    const targetY = 4 + state.pointer.y * 0.16;
+    state.camera.position.x = THREE.MathUtils.lerp(
+      state.camera.position.x,
+      5 + targetX,
+      0.035
+    );
+    state.camera.position.y = THREE.MathUtils.lerp(
+      state.camera.position.y,
+      targetY,
+      0.035
+    );
+    state.camera.lookAt(0, 1.1, 0);
+  });
+
+  return null;
 }
 
 // ─── Export ───────────────────────────────────────────────────────────────────
@@ -238,56 +236,16 @@ export default function BuildHeroScene() {
       <Canvas
         shadows
         camera={{ position: [5, 4, 6], fov: 52 }}
-        gl={{ antialias: true, alpha: false }}
+        dpr={[1, 1.5]}
+        gl={{
+          antialias: true,
+          alpha: false,
+          powerPreference: 'high-performance',
+        }}
         style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
       >
         <HeroScene />
       </Canvas>
-
-      {/* Overlay badge */}
-      <div className="build-hero-3d-badge">
-        <span>[BUILD OUT LOADING]</span>
-        <strong>Interactive block planner below</strong>
-      </div>
-
-      <style>{`
-        .build-hero-3d-shell {
-          position: relative;
-          width: 100%;
-          height: 100%;
-          min-height: clamp(24rem, 58vh, 38rem);
-          border: 1px solid rgba(231,229,223,0.12);
-          border-radius: clamp(1.4rem, 3vw, 2rem);
-          overflow: hidden;
-          background: #050505;
-          box-shadow: 0 2rem 5rem rgba(0,0,0,0.3);
-        }
-        .build-hero-3d-badge {
-          position: absolute;
-          left: 1rem;
-          right: 1rem;
-          bottom: 1rem;
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 1rem;
-          padding: 0.75rem 1rem;
-          border: 1px solid rgba(231,229,223,0.12);
-          border-radius: 999px;
-          background: rgba(5,5,5,0.55);
-          backdrop-filter: blur(14px);
-          font-family: 'Roboto Mono', monospace;
-          font-size: 0.66rem;
-          letter-spacing: 0.12em;
-          color: rgba(231,229,223,0.7);
-          text-transform: uppercase;
-          pointer-events: none;
-        }
-        .build-hero-3d-badge strong {
-          font-weight: 400;
-          color: #ccbb87;
-        }
-      `}</style>
     </div>
   );
 }

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import Navbar from '@/components/home/Navbar';
 import Footer from '@/components/home/Footer';
 
 /*
@@ -69,15 +70,8 @@ a,button,select,input,textarea{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #scene{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
 .no-webgl #scene{display:none}
-main,.nav,.site-footer{position:relative;z-index:1}
+main,.site-footer{position:relative;z-index:1}
 .wrap{width:min(100% - 3rem,76rem);margin-inline:auto}
-.nav{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:1rem clamp(1.25rem,3vw,2.5rem);background:linear-gradient(hsl(0 0% 5% / .9),transparent)}
-.nav-brand{font:1.6rem/1 var(--ws-display);letter-spacing:.04em;text-decoration:none;text-transform:uppercase}
-.nav-brand b{color:var(--ws-gold);font-weight:400}
-.nav ul{display:flex;gap:1.75rem;margin:0;padding:0;list-style:none}
-.nav ul a{color:var(--ws-muted);font-size:.85rem;text-decoration:none}
-.nav ul a:hover{color:var(--ws-gold)}
-@media (max-width:560px){.nav ul{gap:1rem}.nav-brand{font-size:1.3rem}}
 .web-packages-page{padding-bottom:0}
 .web-packages-hero .wrap{display:flex;flex-direction:column;flex:1;justify-content:flex-end}
 .web-packages-hero{min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(8rem,14vw,11rem) 0 clamp(2rem,4vw,3.5rem);touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
@@ -817,14 +811,7 @@ export default function AldensHaulage() {
         <symbol id="chk" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="square" /></symbol>
       </svg>
 
-      <header className="nav">
-        <a className="nav-brand" href="#home">Alden's <b>Haulage</b></a>
-        <nav aria-label="Primary"><ul>
-          <li><a href="#services">Services</a></li>
-          <li><a href="#lanes">Price a lane</a></li>
-          <li><a href="#contact">Contact</a></li>
-        </ul></nav>
-      </header>
+      <Navbar />
 
       <main>
         <section id="home" data-trailer="van" data-lights="off" className="web-packages-page web-packages-hero" aria-label="Alden's Haulage">

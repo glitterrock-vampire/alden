@@ -21,6 +21,18 @@ export default function Navbar({ farmActions }) {
 
   const currentPage =
     location.pathname.replace('/', '') || 'home';
+  const navVariant =
+    (currentPage === 'spring'
+      ? 'springs'
+      : currentPage
+    ).replace(/[^a-z0-9-]/gi, '-');
+  const navContext =
+    {
+      build: 'ALDEN CONSTRUCTION',
+      springs: 'ALDEN SPRINGS',
+      haulage: 'ALDEN HAULAGE',
+      farm: 'ALDEN FARM',
+    }[navVariant] || '';
 
   useEffect(() => {
     const isMobile = window.matchMedia(
@@ -171,7 +183,7 @@ export default function Navbar({ farmActions }) {
   return (
     <nav
       ref={navRef}
-      className={`nav ${
+      className={`nav nav--${navVariant} ${
         farmActions ? 'nav--farm-actions' : ''
       } ${
         isNavHidden ? 'nav--hidden' : ''
@@ -187,6 +199,13 @@ export default function Navbar({ farmActions }) {
             className="nav-logo-image"
           />
         </Link>
+
+        {navContext && (
+          <span className="nav-context" aria-hidden="true">
+            <span>VENTURE</span>
+            <strong>{navContext}</strong>
+          </span>
+        )}
 
         {/* Desktop Navigation */}
         <div

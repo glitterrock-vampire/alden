@@ -1,13 +1,14 @@
-import { useState } from 'react';
-import { motion } from 'framer-motion';
+import { lazy, Suspense, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 
 import Navbar from '../components/home/Navbar';
 import Footer from '../components/home/Footer';
 
 import './BuildPage.css';
 
-const CONSTRUCTION_VIDEO =
-  '/videos/14194634_3840_2160_30fps.mp4';
+const BuildHeroScene = lazy(() =>
+  import('../components/3d/BuildHeroScene')
+);
 
 const CONSTRUCTION_SERVICES = [
   {
@@ -16,8 +17,8 @@ const CONSTRUCTION_SERVICES = [
     description:
       'One-bedroom steel-frame homes, with layouts available up to three bedrooms.',
     price: 'From $46,980 USD',
-    size: '1–3 BR · 440 sq ft base',
-    timeline: '3–4 months',
+    size: '1-3 BR · 440 sq ft base',
+    timeline: '3-4 months',
     features: [
       'Earthquake resistant',
       'Energy efficient',
@@ -32,8 +33,8 @@ const CONSTRUCTION_SERVICES = [
     description:
       'A compact 20-foot home with one bedroom, kitchen, and bath. Larger layouts are available.',
     price: 'From $16,500 USD',
-    size: 'Studio–2 BR · 160 sq ft base',
-    timeline: '2–3 months',
+    size: 'Studio-2 BR · 160 sq ft base',
+    timeline: '2-3 months',
     features: [
       'Sustainable materials',
       'Quick construction',
@@ -206,6 +207,7 @@ function HomeTypeCard({ service }) {
 }
 
 export default function BuildPage() {
+  const reduceMotion = useReducedMotion();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -242,18 +244,10 @@ export default function BuildPage() {
       {/* ================================================================ */}
 
       <section className="build-hero">
-        <div className="build-hero-video">
-          <video
-            className="build-hero-video-element"
-            src={CONSTRUCTION_VIDEO}
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="auto"
-            disablePictureInPicture
-            aria-hidden="true"
-          />
+        <div className="build-hero-visual" aria-hidden="true">
+          <Suspense fallback={<div className="build-hero-fallback" />}>
+            <BuildHeroScene />
+          </Suspense>
         </div>
 
         <div className="build-hero-overlay" />
@@ -281,16 +275,10 @@ export default function BuildPage() {
               <br />
               Built differently.
             </p>
-
-            <div className="build-hero-scroll">
-              <span>SCROLL TO EXPLORE</span>
-              <i />
-            </div>
+            <a className="build-hero-cta" href="#services">
+              Explore home options <span aria-hidden="true">↘</span>
+            </a>
           </div>
-
-          <a className="build-hero-cta" href="#services">
-            Explore home options <span aria-hidden="true">↘</span>
-          </a>
         </div>
       </section>
 
@@ -300,8 +288,6 @@ export default function BuildPage() {
 
       <section className="build-section build-idea">
         <div className="build-section-inner">
-          <div className="section-index">01 / A DIFFERENT APPROACH</div>
-
           <div className="build-idea-layout">
             <h2>
               HOMES WITH
@@ -325,7 +311,6 @@ export default function BuildPage() {
       {/* PRINCIPLES */}
       <section className="build-section build-principles">
         <div className="build-section-inner">
-          <div className="section-index">02 / WHAT GUIDES THE WORK</div>
           <div className="build-principles-heading">
             <h2>BUILT AROUND<br /><span>WHAT MATTERS.</span></h2>
             <p>Good homes balance how they look with how they work, age, and support everyday life.</p>
@@ -348,8 +333,6 @@ export default function BuildPage() {
 
       <section className="build-section build-home-types">
         <div className="build-section-inner">
-          <div className="section-index">03 / HOME OPTIONS</div>
-
           <div className="home-types-heading">
             <h2>
               CHOOSE YOUR
@@ -390,8 +373,6 @@ export default function BuildPage() {
 
       <section className="build-section build-process">
         <div className="build-section-inner">
-          <div className="section-index">04 / THE PROCESS</div>
-
           <div className="build-process-layout">
             <div className="build-process-heading">
               <h2>
@@ -407,14 +388,15 @@ export default function BuildPage() {
                   <motion.article
                     key={step.number}
                     className="process-item"
-                    initial={{
-                      opacity: 0,
-                      y: 24,
-                    }}
-                    whileInView={{
-                      opacity: 1,
-                      y: 0,
-                    }}
+                    initial={
+                      reduceMotion
+                        ? false
+                        : {
+                            opacity: 0,
+                            y: 24,
+                          }
+                    }
+                    whileInView={{ opacity: 1, y: 0 }}
                     viewport={{
                       once: true,
                       amount: 0.35,
@@ -450,7 +432,6 @@ export default function BuildPage() {
       {/* FAQ */}
       <section id="faq" className="build-section build-faq">
         <div className="build-section-inner">
-          <div className="section-index">05 / GOOD TO KNOW</div>
           <div className="build-faq-layout">
             <div>
               <h2>QUESTIONS<br /><span>BEFORE YOU BUILD.</span></h2>
@@ -477,8 +458,6 @@ export default function BuildPage() {
         className="build-section build-waitlist"
       >
         <div className="build-section-inner">
-          <div className="section-index">06 / EARLY ACCESS</div>
-
           <div className="waitlist-layout">
             <div className="waitlist-intro">
               <h2>
@@ -606,12 +585,12 @@ export default function BuildPage() {
                       ASAP
                     </option>
 
-                    <option value="3–6 months">
-                      3–6 months
+                    <option value="3-6 months">
+                      3-6 months
                     </option>
 
-                    <option value="6–12 months">
-                      6–12 months
+                    <option value="6-12 months">
+                      6-12 months
                     </option>
 
                     <option value="12+ months">
@@ -654,9 +633,7 @@ export default function BuildPage() {
 
       <section className="build-cta">
         <div className="build-cta-inner">
-          <div className="section-index">
-            ALDEN CONSTRUCTION
-          </div>
+          <p className="section-index">ALDEN CONSTRUCTION</p>
 
           <h2>
             LET'S BUILD

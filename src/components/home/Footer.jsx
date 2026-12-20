@@ -14,10 +14,6 @@ const navigation = [
     href: '/contact',
   },
   {
-    label: "Alden's Haulage",
-    href: '/haulage',
-  },
-  {
     label: 'Careers',
     href: '/about/careers',
   },
