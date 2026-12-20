@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import Footer from '@/components/home/Footer';
 
 /*
   Alden's Haulage — single-file React component.
@@ -49,7 +50,7 @@ a,button,select,input,textarea{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #scene{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
 .no-webgl #scene{display:none}
-main,footer,.nav{position:relative;z-index:1}
+main,.nav,.site-footer{position:relative;z-index:1}
 .wrap{width:min(100% - 3rem,76rem);margin-inline:auto}
 .nav{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:1rem clamp(1.25rem,3vw,2.5rem);background:linear-gradient(hsl(0 0% 5% / .9),transparent)}
 .nav-brand{font:1.6rem/1 var(--ws-display);letter-spacing:.04em;text-decoration:none;text-transform:uppercase}
@@ -156,8 +157,6 @@ main,footer,.nav{position:relative;z-index:1}
 .web-services-solid-link.ghost:hover{background:var(--ws-gold);color:hsl(var(--accent-foreground))}
 #form-status{min-height:1.4rem;margin:1rem 0 0;color:var(--ws-gold);font-size:.85rem;line-height:1.6}
 @media (max-width:809.98px){#contact .wrap{justify-content:flex-start}}
-footer{padding:2rem 0 2.5rem;border-top:1px solid var(--ws-line);background:var(--ws-bg);color:var(--ws-muted);font-size:.85rem}
-footer .wrap{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
 `;
 
 /* ---------- 3D scene (Three.js) ---------- */
@@ -910,7 +909,7 @@ export default function AldensHaulage() {
           </div>
         </section>
       </main>
-      <footer><div className="wrap"><span>Alden's Haulage, Kingston, Jamaica</span><span>Preview build. Rates and contact details are placeholders.</span></div></footer>
+      <Footer />
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import Navbar from '@/components/home/Navbar';
 import Footer from '@/components/home/Footer';
 import { CONTACT_EMAIL, createContactMailto } from '@/lib/contact';
@@ -44,6 +44,18 @@ export default function SpringsPage() {
   const rootRef = useRef(null);
   useSpringsFx(rootRef);
 
+  // the fixed 3D background changes view as each section passes the middle of the screen
+  const [scene, setScene] = useState('molecule');
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || !('IntersectionObserver' in window)) return undefined;
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => { if (entry.isIntersecting) setScene(entry.target.dataset.scene); });
+    }, { rootMargin: '-50% 0px -50% 0px' });
+    root.querySelectorAll('[data-scene]').forEach((node) => io.observe(node));
+    return () => io.disconnect();
+  }, []);
+
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -62,10 +74,11 @@ export default function SpringsPage() {
 
   return (
     <div className="springs-page" ref={rootRef}>
+      <Suspense fallback={null}><SpringsScene mode={scene} /></Suspense>
       <Navbar />
 
       <main>
-        <section className="springs-hero" aria-labelledby="springs-title">
+        <section className="springs-hero" data-scene="molecule" aria-labelledby="springs-title">
           <div className="springs-hero-shell">
             <div className="springs-hero-main">
               <p className="springs-kicker">ALDEN SPRINGS <span>·</span> PURE WATER</p>
@@ -76,9 +89,9 @@ export default function SpringsPage() {
             </div>
 
             <aside className="springs-hero-aside" aria-label="ALDEN Springs launch information">
-              <div className="springs-stage" aria-hidden="true">
-                <Suspense fallback={null}><SpringsScene /></Suspense>
-                <span className="springs-stage-label">ALDEN<br />SPRINGS</span>
+              <div className="springs-stage">
+                <span className="springs-stage-hint" aria-hidden="true">DRAG TO TURN · TAP AN ATOM</span>
+                <span className="springs-stage-label" aria-hidden="true">ALDEN<br />SPRINGS</span>
               </div>
               <div className="springs-hero-note">
                 <span className="springs-launch-label">COMING 2027</span>
@@ -92,7 +105,7 @@ export default function SpringsPage() {
           <div className="springs-hero-coordinate" aria-hidden="true">18° 01′ N&nbsp; / &nbsp;76° 48′ W</div>
         </section>
 
-        <section id="water-store" className="springs-store-section" aria-labelledby="water-store-title">
+        <section id="water-store" data-scene="cluster" className="springs-store-section" aria-labelledby="water-store-title">
           <div className="springs-section-shell">
             <div className="springs-section-heading" data-reveal>
               <div>
@@ -102,28 +115,25 @@ export default function SpringsPage() {
               <p>From a bottle in your bag to a refill at your door, find the format that fits your day.</p>
             </div>
 
-            <div className="springs-product-grid">
+            <ul className="springs-formats">
               {SPRINGS_PRODUCTS.map((product, index) => (
-                <article key={product.number} className="springs-product-card" data-tilt data-reveal style={{ '--delay': `${index * 110}ms` }}>
-                  <div className="springs-product-topline">
-                    <span>{product.number} / FORMAT</span>
-                    <span>{product.use}</span>
-                  </div>
-                  <div className="springs-product-volume" aria-label={`${product.size} ${product.unit}`}>
-                    <span>{product.size}</span><small>{product.unit}</small>
-                  </div>
-                  <div className="springs-product-copy">
+                <li key={product.number} className="springs-format" data-reveal style={{ '--delay': `${index * 110}ms` }}>
+                  <span className="springs-format-fill" aria-hidden="true" />
+                  <span className="springs-format-size" aria-label={`${product.size} ${product.unit}`}>
+                    <b>{product.size}</b><small>{product.unit}</small>
+                  </span>
+                  <div className="springs-format-copy">
                     <h3>{product.title}</h3>
                     <p>{product.description}</p>
                   </div>
-                  <div className="springs-product-index" aria-hidden="true">A</div>
-                </article>
+                  <span className="springs-format-use">{product.use}</span>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         </section>
 
-        <section className="springs-source-section" aria-labelledby="springs-source-title">
+        <section className="springs-source-section" data-scene="drop" aria-labelledby="springs-source-title">
           <div className="springs-section-shell">
             <div className="springs-source-heading" data-reveal>
               <p className="springs-kicker">THE SPRINGS STANDARD</p>
@@ -144,7 +154,7 @@ export default function SpringsPage() {
           <div className="springs-watermark" aria-hidden="true">PURE<br />BY<br />NATURE</div>
         </section>
 
-        <section id="early-access" className="springs-access-section" aria-labelledby="springs-access-title">
+        <section id="early-access" data-scene="molecule" className="springs-access-section" aria-labelledby="springs-access-title">
           <div className="springs-section-shell springs-access-layout">
             <div className="springs-access-intro" data-reveal>
               <p className="springs-kicker">EARLY ACCESS <span>·</span> COMING 2027</p>
@@ -186,7 +196,7 @@ export default function SpringsPage() {
           </div>
         </section>
 
-        <section className="springs-contact-section" aria-labelledby="springs-contact-title">
+        <section className="springs-contact-section" data-scene="cluster" aria-labelledby="springs-contact-title">
           <div className="springs-section-shell springs-contact-layout">
             <div data-reveal>
               <p className="springs-kicker">QUESTIONS / PARTNERSHIPS</p>
