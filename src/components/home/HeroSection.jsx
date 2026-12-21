@@ -68,12 +68,12 @@ export default function HeroSection() {
           paddingTop: SAFE_NAV_PADDING,
         }}
       >
-        <div className="hero-edition hero-edition--left" aria-hidden="true">
+        {/* <div className="hero-edition hero-edition--left" aria-hidden="true">
           <span className="hero-edition-mark" />
           <span>Independent creative company</span>
-        </div>
+        </div> */}
         <div className="hero-edition hero-edition--right" aria-hidden="true">
-          <span>Kingston, Jamaica</span>
+          <span>Based in Jamaica</span>
           <span>17° 58′ N / 76° 48′ W</span>
         </div>
         <div className="hero-content">

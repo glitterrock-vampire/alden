@@ -102,6 +102,8 @@
   align-items: center;
 
   gap: 38px;
+  margin-left: auto;
+  margin-right: 130px;
 }
 
 .nav-link {
@@ -707,7 +709,6 @@
 }
 
 .nav--build .nav-links {
-  margin: 0;
   padding: 8px 18px;
   border: 1px solid rgba(204, 187, 135, 0.18);
   background: rgba(5, 5, 5, 0.42);
@@ -723,7 +724,6 @@
 }
 
 .nav--haulage .nav-links {
-  margin: 0;
   gap: 24px;
   padding: 8px 0;
   border-top: 1px solid rgba(244, 158, 37, 0.32);
@@ -873,6 +873,7 @@
     width: 100%;
     height: 100vh;
 
+    margin: 0;
     padding: 110px 30px 50px;
 
     display: flex;

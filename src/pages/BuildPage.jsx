@@ -1,24 +1,26 @@
-import { lazy, Suspense, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
 
 import Navbar from '../components/home/Navbar';
 import Footer from '../components/home/Footer';
 
 import './BuildPage.css';
 
-const BuildHeroScene = lazy(() =>
-  import('../components/3d/BuildHeroScene')
-);
+const BuildScene = lazy(() => import('./BuildScene'));
+
+const CONSTRUCTION_VIDEO =
+  '/videos/14194634_3840_2160_30fps.mp4';
 
 const CONSTRUCTION_SERVICES = [
   {
     number: '01',
+    scene: 'frame',
     title: 'Steel Frame Homes',
     description:
       'One-bedroom steel-frame homes, with layouts available up to three bedrooms.',
     price: 'From $46,980 USD',
-    size: '1-3 BR · 440 sq ft base',
-    timeline: '3-4 months',
+    size: '1–3 BR · 440 sq ft base',
+    timeline: '3–4 months',
     features: [
       'Earthquake resistant',
       'Energy efficient',
@@ -29,12 +31,13 @@ const CONSTRUCTION_SERVICES = [
   },
   {
     number: '02',
+    scene: 'container',
     title: 'Container Homes',
     description:
       'A compact 20-foot home with one bedroom, kitchen, and bath. Larger layouts are available.',
     price: 'From $16,500 USD',
-    size: 'Studio-2 BR · 160 sq ft base',
-    timeline: '2-3 months',
+    size: 'Studio–2 BR · 160 sq ft base',
+    timeline: '2–3 months',
     features: [
       'Sustainable materials',
       'Quick construction',
@@ -45,6 +48,7 @@ const CONSTRUCTION_SERVICES = [
   },
   {
     number: '03',
+    scene: 'plans',
     title: 'Blueprint Packages',
     description:
       'Build-ready plans with materials lists and a step-by-step construction guide.',
@@ -71,24 +75,28 @@ const WAITLIST_BENEFITS = [
 
 const PROJECT_TIMELINE = [
   {
+    scene: 'site',
     number: '01',
     title: 'Consultation',
     description:
       'Discuss your site, budget, lifestyle, and preferred home configuration.',
   },
   {
+    scene: 'blueprint',
     number: '02',
     title: 'Design',
     description:
       'Develop the floor plan, finishes, materials, and overall direction.',
   },
   {
+    scene: 'frame',
     number: '03',
     title: 'Planning',
     description:
       'Finalize specifications, costs, procurement, and construction planning.',
   },
   {
+    scene: 'home',
     number: '04',
     title: 'Build',
     description:
@@ -150,64 +158,49 @@ function createContactMailto(subject, data) {
   )}&body=${encodeURIComponent(body)}`;
 }
 
-function HomeTypeCard({ service }) {
+function HomeTypeRow({ service }) {
   return (
-    <article className="home-type-card">
-      <div className="home-type-card-top">
-        <span className="home-type-number">
-          {service.number}
-        </span>
-
-        <span
-          className={`home-type-status ${
-            service.status === 'Available'
-              ? 'is-available'
-              : ''
-          }`}
-        >
-          {service.status}
-        </span>
-      </div>
-
-      <div className="home-type-card-content">
+    <li className="build-option" data-scene={service.scene} data-lit="off">
+      <span className="build-option-fill" aria-hidden="true" />
+      <div className="build-option-main">
+        <span className={`home-type-status ${service.status === 'Available' ? 'is-available' : ''}`}>{service.status}</span>
         <h3>{service.title}</h3>
-
-        <p className="home-type-description">
-          {service.description}
-        </p>
-
-        <div className="home-type-specs">
-          <div>
-            <span>PRICE</span>
-            <strong>{service.price}</strong>
-          </div>
-
-          <div>
-            <span>SIZE</span>
-            <strong>{service.size}</strong>
-          </div>
-
-          <div>
-            <span>TIMELINE</span>
-            <strong>{service.timeline}</strong>
-          </div>
-        </div>
-
-        <ul className="home-type-features">
-          {service.features.map((feature) => (
-            <li key={feature}>
-              <span>+</span>
-              {feature}
-            </li>
-          ))}
-        </ul>
+        <p className="home-type-description">{service.description}</p>
       </div>
-    </article>
+      <dl className="build-option-specs">
+        <div><dt>Price</dt><dd>{service.price}</dd></div>
+        <div><dt>Size</dt><dd>{service.size}</dd></div>
+        <div><dt>Timeline</dt><dd>{service.timeline}</dd></div>
+      </dl>
+      <ul className="build-option-features">
+        {service.features.map((feature) => (
+          <li key={feature}><span>+</span>{feature}</li>
+        ))}
+      </ul>
+    </li>
   );
 }
 
 export default function BuildPage() {
-  const reduceMotion = useReducedMotion();
+  // the fixed 3D background follows the page: each section or row sets the scene as it passes the middle of the screen
+  const [scene, setScene] = useState('site');
+  const [lit, setLit] = useState(false);
+  const pageRef = useRef(null);
+  useEffect(() => {
+    const root = pageRef.current;
+    if (!root || !('IntersectionObserver' in window)) return undefined;
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const d = entry.target.dataset;
+        if (d.scene) setScene(d.scene);
+        if (d.lit) setLit(d.lit === 'on');
+      });
+    }, { rootMargin: '-50% 0px -50% 0px' });
+    root.querySelectorAll('[data-scene],[data-lit]').forEach((node) => io.observe(node));
+    return () => io.disconnect();
+  }, []);
+
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -236,7 +229,8 @@ export default function BuildPage() {
   };
 
   return (
-    <div className="build-page">
+    <div className="build-page" ref={pageRef}>
+      <Suspense fallback={null}><BuildScene scene={scene} lit={lit} /></Suspense>
       <Navbar />
 
       {/* ================================================================ */}
@@ -244,10 +238,18 @@ export default function BuildPage() {
       {/* ================================================================ */}
 
       <section className="build-hero">
-        <div className="build-hero-visual" aria-hidden="true">
-          <Suspense fallback={<div className="build-hero-fallback" />}>
-            <BuildHeroScene />
-          </Suspense>
+        <div className="build-hero-video">
+          <video
+            className="build-hero-video-element"
+            src={CONSTRUCTION_VIDEO}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            disablePictureInPicture
+            aria-hidden="true"
+          />
         </div>
 
         <div className="build-hero-overlay" />
@@ -275,10 +277,16 @@ export default function BuildPage() {
               <br />
               Built differently.
             </p>
-            <a className="build-hero-cta" href="#services">
-              Explore home options <span aria-hidden="true">↘</span>
-            </a>
+
+            <div className="build-hero-scroll">
+              <span>SCROLL TO EXPLORE</span>
+              <i />
+            </div>
           </div>
+
+          <a className="build-hero-cta" href="#services">
+            Explore home options <span aria-hidden="true">↘</span>
+          </a>
         </div>
       </section>
 
@@ -286,8 +294,10 @@ export default function BuildPage() {
       {/* INTRO                                                            */}
       {/* ================================================================ */}
 
-      <section className="build-section build-idea">
+      <section className="build-section build-idea" data-scene="blueprint" data-lit="off">
         <div className="build-section-inner">
+          <div className="section-index">01 / A DIFFERENT APPROACH</div>
+
           <div className="build-idea-layout">
             <h2>
               HOMES WITH
@@ -309,21 +319,21 @@ export default function BuildPage() {
       </section>
 
       {/* PRINCIPLES */}
-      <section className="build-section build-principles">
+      <section className="build-section build-principles" data-scene="frame" data-lit="off">
         <div className="build-section-inner">
+          <div className="section-index">02 / WHAT GUIDES THE WORK</div>
           <div className="build-principles-heading">
             <h2>BUILT AROUND<br /><span>WHAT MATTERS.</span></h2>
             <p>Good homes balance how they look with how they work, age, and support everyday life.</p>
           </div>
-          <div className="build-principles-grid">
+          <ul className="build-principles-list">
             {BUILD_PRINCIPLES.map((principle) => (
-              <article className="build-principle" key={principle.number}>
-                <span>{principle.number}</span>
+              <li className="build-principle" key={principle.number}>
                 <h3>{principle.title}</h3>
                 <p>{principle.description}</p>
-              </article>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </section>
 
@@ -333,6 +343,8 @@ export default function BuildPage() {
 
       <section className="build-section build-home-types">
         <div className="build-section-inner">
+          <div className="section-index">03 / HOME OPTIONS</div>
+
           <div className="home-types-heading">
             <h2>
               CHOOSE YOUR
@@ -348,16 +360,11 @@ export default function BuildPage() {
             </p>
           </div>
 
-          <div id="services" className="home-types-grid">
-            {CONSTRUCTION_SERVICES.map(
-              (service) => (
-                <HomeTypeCard
-                  key={service.number}
-                  service={service}
-                />
-              )
-            )}
-          </div>
+          <ul id="services" className="build-options">
+            {CONSTRUCTION_SERVICES.map((service) => (
+              <HomeTypeRow key={service.number} service={service} />
+            ))}
+          </ul>
 
           <p className="home-types-pricing-note">
             Home prices are starting estimates; final costs vary by layout,
@@ -373,6 +380,8 @@ export default function BuildPage() {
 
       <section className="build-section build-process">
         <div className="build-section-inner">
+          <div className="section-index">04 / THE PROCESS</div>
+
           <div className="build-process-layout">
             <div className="build-process-heading">
               <h2>
@@ -388,15 +397,16 @@ export default function BuildPage() {
                   <motion.article
                     key={step.number}
                     className="process-item"
-                    initial={
-                      reduceMotion
-                        ? false
-                        : {
-                            opacity: 0,
-                            y: 24,
-                          }
-                    }
-                    whileInView={{ opacity: 1, y: 0 }}
+                    data-scene={step.scene}
+                    data-lit="off"
+                    initial={{
+                      opacity: 0,
+                      y: 24,
+                    }}
+                    whileInView={{
+                      opacity: 1,
+                      y: 0,
+                    }}
                     viewport={{
                       once: true,
                       amount: 0.35,
@@ -430,8 +440,9 @@ export default function BuildPage() {
       </section>
 
       {/* FAQ */}
-      <section id="faq" className="build-section build-faq">
+      <section id="faq" className="build-section build-faq" data-scene="home" data-lit="off">
         <div className="build-section-inner">
+          <div className="section-index">05 / GOOD TO KNOW</div>
           <div className="build-faq-layout">
             <div>
               <h2>QUESTIONS<br /><span>BEFORE YOU BUILD.</span></h2>
@@ -456,8 +467,12 @@ export default function BuildPage() {
       <section
         id="waitlist"
         className="build-section build-waitlist"
+        data-scene="home"
+        data-lit="on"
       >
         <div className="build-section-inner">
+          <div className="section-index">06 / EARLY ACCESS</div>
+
           <div className="waitlist-layout">
             <div className="waitlist-intro">
               <h2>
@@ -585,12 +600,12 @@ export default function BuildPage() {
                       ASAP
                     </option>
 
-                    <option value="3-6 months">
-                      3-6 months
+                    <option value="3–6 months">
+                      3–6 months
                     </option>
 
-                    <option value="6-12 months">
-                      6-12 months
+                    <option value="6–12 months">
+                      6–12 months
                     </option>
 
                     <option value="12+ months">
@@ -633,7 +648,9 @@ export default function BuildPage() {
 
       <section className="build-cta">
         <div className="build-cta-inner">
-          <p className="section-index">ALDEN CONSTRUCTION</p>
+          <div className="section-index">
+            ALDEN CONSTRUCTION
+          </div>
 
           <h2>
             LET'S BUILD
