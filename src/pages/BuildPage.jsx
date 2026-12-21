@@ -256,10 +256,10 @@ export default function BuildPage() {
         <div className="build-hero-vignette" />
 
         <div className="build-hero-content">
-          <div className="build-hero-kicker">
+          {/* <div className="build-hero-kicker">
             <span>ALDEN</span>
             <span>CONSTRUCTION</span>
-          </div>
+          </div> */}
 
           <div className="build-hero-title">
             <h1>
