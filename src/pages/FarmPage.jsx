@@ -1,13 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import Navbar from '@/components/home/Navbar';
 import Footer from '@/components/home/Footer';
 import { ShoppingCart, X, Plus, Minus, Trash2 } from 'lucide-react';
 import './FarmPage.css';
 
-gsap.registerPlugin(ScrollTrigger);
+const FarmScene = lazy(() => import('./FarmScene'));
 
 const readFarmStorage = (key, fallback) => {
   try {
@@ -18,29 +16,22 @@ const readFarmStorage = (key, fallback) => {
   }
 };
 
-const heroImg = 'https://media.base44.com/images/public/69ee1b9c56c5f45aaae16bea/bc9876621_generated_c9f73a67.png';
-
 function HeroParallax() {
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
-  const y = useTransform(scrollYProgress, [0, 1], ['0%', '30%']);
   const opacity = useTransform(scrollYProgress, [0, 0.6], [1, 0]);
 
   return (
-    <section ref={ref} className="relative h-screen overflow-hidden flex items-end pb-20">
-      <motion.div
-        className="absolute inset-0 bg-cover bg-center"
-        style={{ backgroundImage: `url('${heroImg}')`, y, scale: 1.1 }}
-      />
-      <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/30 to-transparent" />
+    <section ref={ref} className="relative h-screen overflow-hidden flex items-end pb-20" data-scene="hero">
+      <div className="absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-black/80 to-transparent pointer-events-none" />
 
-      <motion.div style={{ opacity }} className="relative z-10 w-full px-8 md:px-16">
+      <motion.div style={{ opacity }} className="relative z-10 w-full px-8 md:px-16 pointer-events-none">
         <p className="text-green-600/70 text-[10px] tracking-[0.5em] font-mono uppercase mb-4">
           Kingston, Jamaica — Est. 2024
         </p>
         <h1
           className="font-black text-white uppercase leading-none"
-          style={{ fontSize: 'clamp(4rem, 18vw, 14rem)', letterSpacing: '-0.03em', fontFamily: 'Koulen, cursive' }}
+          style={{ fontSize: 'clamp(4rem, 18vw, 14rem)', letterSpacing: '-0.03em', fontFamily: 'Koulen, cursive', textShadow: '0 4px 40px rgba(0,0,0,.55)' }}
         >
           ALDEN'S<br />FARM
         </h1>
@@ -174,6 +165,14 @@ const FARM_PRODUCTS = [
   }
 ];
 
+// Which 3D scene plays while each product row is in view.
+const SCENE_BY_PRODUCT = {
+  'Free-Range Eggs': 'coop', 'Pasture-Raised Chicken': 'coop', 'Chicken Coop Starter': 'coop',
+  'Weekly Produce Box': 'box', 'Fresh Herbs Bundle': 'box', 'Organic Honey': 'box',
+  'Tower Garden Kit': 'tower', 'Irrigation System': 'tower',
+};
+const sceneFor = (product) => SCENE_BY_PRODUCT[product.name] || 'field';
+
 const CATEGORY_FILTERS = [
   { id: 'all', label: 'All Products' },
   { id: 'produce', label: 'Fresh Produce' },
@@ -193,7 +192,8 @@ const DELIVERY_ZONES = [
 
 
 export default function FarmPage() {
-  const cardRefs = useRef([]);
+  const pageRef = useRef(null);
+  const [scene, setScene] = useState('hero');
   const [activeCategory, setActiveCategory] = useState('all');
   const [cart, setCart] = useState(() => readFarmStorage('alden-farm-cart', []));
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -259,33 +259,23 @@ export default function FarmPage() {
 
   const cartItemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
+  // the fixed 3D background follows the page: each section or product row sets the scene as it crosses the middle of the screen
   useEffect(() => {
-    const ctx = gsap.context(() => {
-      // Product cards scroll-triggered stagger
-      const cards = cardRefs.current.filter(Boolean);
-      if (cards.length) {
-        gsap.fromTo(cards,
-          { opacity: 0, y: 48 },
-          {
-            opacity: 1, y: 0,
-            duration: 0.6,
-            ease: 'power2.out',
-            stagger: 0.08,
-            scrollTrigger: {
-              trigger: cards[0].closest('section') || cards[0],
-              start: 'top 82%',
-              toggleActions: 'play none none none',
-            },
-          }
-        );
-      }
-    });
-
-    return () => ctx.revert();
+    const root = pageRef.current;
+    if (!root || !('IntersectionObserver' in window)) return undefined;
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => { if (entry.isIntersecting && entry.target.dataset.scene) setScene(entry.target.dataset.scene); });
+    }, { rootMargin: '-50% 0px -50% 0px' });
+    const watch = () => { root.querySelectorAll('[data-scene]').forEach((node) => io.observe(node)); };
+    watch();
+    const mo = new MutationObserver(watch); // product rows change when the category changes
+    mo.observe(root, { childList: true, subtree: true });
+    return () => { io.disconnect(); mo.disconnect(); };
   }, []);
 
   return (
-    <div className="farm-page min-h-screen bg-background">
+    <div className="farm-page min-h-screen bg-background" ref={pageRef}>
+      <Suspense fallback={null}><FarmScene scene={scene} /></Suspense>
       <Navbar
         farmActions={{
           cartItemCount,
@@ -304,7 +294,7 @@ export default function FarmPage() {
       <HeroParallax />
 
       {/* Farm Header */}
-      <section className="py-20 md:py-32 px-6 md:px-10 text-center bg-background">
+      <section className="py-20 md:py-32 px-6 md:px-10 text-center bg-background" data-scene="field">
         <div className="max-w-3xl mx-auto">
           <h2 style={{ fontFamily: 'Koulen, cursive', fontSize: 'clamp(2rem, 4vw, 3.75rem)', marginBottom: '2rem', color: 'hsl(var(--foreground))' }}>ALDEN'S FARM</h2>
           <p className="text-xs tracking-[0.2em] text-green-500 uppercase mb-5">Whole Foods · Chicken · Eggs · Supplies</p>
@@ -322,153 +312,82 @@ export default function FarmPage() {
             Fresh produce from our farm · Supplies to start your own
           </p>
 
-          {/* Category Filters */}
-          <div className="flex flex-wrap justify-center gap-3 mb-12">
+          {/* Category tabs */}
+          <div className="farm-tabs" role="group" aria-label="Product category">
             {CATEGORY_FILTERS.map((filter) => (
               <button
                 key={filter.id}
+                type="button"
                 onClick={() => setActiveCategory(filter.id)}
-                className={`px-5 py-2 text-xs tracking-wider uppercase rounded-full transition-all ${
-                  activeCategory === filter.id
-                    ? 'bg-green-500 text-black'
-                    : 'bg-white/10 text-white/70 hover:bg-white/20'
-                }`}
-                style={{ fontFamily: 'Roboto Mono, monospace' }}
+                aria-pressed={activeCategory === filter.id}
+                className={activeCategory === filter.id ? 'is-active' : ''}
               >
                 {filter.label}
               </button>
             ))}
           </div>
 
-          <div className="grid md:grid-cols-3 gap-8 md:gap-10">
+          <ul className="farm-list">
             {FARM_PRODUCTS
-              .filter(product => activeCategory === 'all' || product.category === activeCategory)
-              .map((product, index) => (
-              <div
-                key={product.name}
-                ref={el => cardRefs.current[index] = el}
-                data-index={index}
-                className="group bg-white/5 border border-white/10 rounded-2xl overflow-hidden transition-all duration-500 hover:bg-green-500/10 hover:-translate-y-2 hover:shadow-[0_20px_40px_rgba(76,175,80,0.3)]"
-                style={{
-                  opacity: 0,
-                  transform: 'translateY(30px)'
-                }}
-              >
-                {/* Product Image */}
-                <div className="relative h-48 overflow-hidden bg-gradient-to-br from-green-900/20 to-black/40">
-                  {product.image ? (
-                    <img
-                      src={product.image}
-                      alt={product.name}
-                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center">
-                      <span className="text-6xl opacity-20">🌱</span>
+              .filter((product) => activeCategory === 'all' || product.category === activeCategory)
+              .map((product) => (
+                <motion.li
+                  key={product.name}
+                  className="farm-row"
+                  data-scene={sceneFor(product)}
+                  initial={{ opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.3 }}
+                  transition={{ duration: 0.5 }}
+                >
+                  <span className="farm-row-fill" aria-hidden="true" />
+                  <img className="farm-row-image" src={product.image} alt={product.name} loading="lazy" />
+                  <div className="farm-row-info">
+                    <span className="farm-row-tag">{product.category}{product.inStock ? '' : ' · out of stock'}</span>
+                    <h3>{product.name}</h3>
+                    <p>{product.description}</p>
+                  </div>
+                  <div className="farm-row-price">{product.price}</div>
+                  <div className="farm-row-buy">
+                    <div className="farm-qty" role="group" aria-label={`Quantity of ${product.name}`}>
+                      <button type="button" onClick={() => updateQuantity(product.name, (quantities[product.name] || 1) - 1)} disabled={(quantities[product.name] || 1) <= 1} aria-label="Fewer">−</button>
+                      <span>{quantities[product.name] || 1}</span>
+                      <button type="button" onClick={() => updateQuantity(product.name, (quantities[product.name] || 1) + 1)} aria-label="More">+</button>
                     </div>
-                  )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-                  
-                  {/* Category Badge */}
-                  <div className="absolute top-4 left-4">
-                    <span className="px-3 py-1 bg-black/60 backdrop-blur-sm text-green-300 text-[10px] tracking-wider uppercase rounded-full border border-green-500/30" style={{ fontFamily: 'Roboto Mono, monospace' }}>
-                      {product.category}
-                    </span>
+                    <button type="button" className="farm-add" onClick={() => addToCart(product)} disabled={!product.inStock}>
+                      <ShoppingCart className="w-4 h-4" />
+                      {product.inStock ? 'Add to cart' : 'Out of stock'}
+                    </button>
                   </div>
-                  
-                  {/* Stock Status */}
-                  <div className="absolute top-4 right-4">
-                    <span className={`px-3 py-1 backdrop-blur-sm text-[10px] tracking-wider uppercase rounded-full border ${
-                      product.inStock
-                        ? 'bg-green-500/20 text-green-400 border-green-500/30'
-                        : 'bg-red-500/20 text-red-400 border-red-500/30'
-                    }`} style={{ fontFamily: 'Roboto Mono, monospace' }}>
-                      {product.inStock ? 'In Stock' : 'Out of Stock'}
-                    </span>
-                  </div>
-                </div>
-                
-                {/* Product Info */}
-                <div className="p-6">
-                  <h3 style={{ fontFamily: 'Koulen, cursive', fontSize: '1.25rem', marginBottom: '0.5rem', color: 'hsl(var(--foreground))' }}>{product.name}</h3>
-                  <p style={{ fontFamily: 'Roboto Mono, monospace', fontSize: '0.875rem', color: 'hsl(var(--muted-foreground))', marginBottom: '1rem', lineHeight: '1.5' }}>{product.description}</p>
-                  
-                  {/* Price & Quantity Row */}
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="text-2xl text-green-400" style={{ fontFamily: 'Koulen, cursive' }}>{product.price}</div>
-                    
-                    {/* Quantity Selector */}
-                    <div className="flex items-center gap-2 bg-white/5 rounded-lg border border-white/10">
-                      <button
-                        onClick={() => updateQuantity(product.name, (quantities[product.name] || 1) - 1)}
-                        className="px-3 py-1 text-green-400 hover:bg-white/10 transition-colors rounded-l-lg"
-                        disabled={(quantities[product.name] || 1) <= 1}
-                      >
-                        −
-                      </button>
-                      <span className="px-2 text-sm font-mono text-white min-w-[2rem] text-center">
-                        {quantities[product.name] || 1}
-                      </span>
-                      <button
-                        onClick={() => updateQuantity(product.name, (quantities[product.name] || 1) + 1)}
-                        className="px-3 py-1 text-green-400 hover:bg-white/10 transition-colors rounded-r-lg"
-                      >
-                        +
-                      </button>
-                    </div>
-                  </div>
-                  
-                  {/* Add to Cart Button */}
-                  <button
-                    onClick={() => addToCart(product)}
-                    disabled={!product.inStock}
-                    className="w-full py-3 px-4 bg-white text-black text-sm tracking-wider uppercase rounded-lg hover:bg-green-400 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 group/btn"
-                    style={{ fontFamily: 'Roboto Mono, monospace' }}
-                  >
-                    <ShoppingCart className="w-4 h-4 transition-transform group-hover/btn:scale-110" />
-                    {product.inStock ? 'Add to Cart' : 'Out of Stock'}
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
+                </motion.li>
+              ))}
+          </ul>
         </div>
       </section>
 
       {/* Delivery Information */}
-      <section className="py-20 px-6 md:px-10 bg-background">
+      <section className="py-20 px-6 md:px-10 bg-background" data-scene="van">
         <div className="max-w-6xl mx-auto">
           <h2 style={{ fontFamily: 'Koulen, cursive', fontSize: 'clamp(2.25rem, 4vw, 3rem)', marginBottom: '4rem', color: 'hsl(var(--foreground))', textAlign: 'center' }}>Delivery & Pickup</h2>
-          <div className="grid md:grid-cols-4 gap-6 md:gap-8 mb-10">
-            {DELIVERY_ZONES.map((zone, index) => (
-              <div 
-                key={zone.area}
-                className="bg-white/[0.03] border border-white/10 rounded-xl p-6 transition-all duration-300 hover:bg-white/[0.06] hover:-translate-y-1"
-              >
-                <h3 style={{ fontFamily: 'Koulen, cursive', fontSize: '1.25rem', marginBottom: '1.25rem', color: 'hsl(var(--foreground))' }}>{zone.area}</h3>
-                <div className="flex flex-col gap-3">
-                  <div className="flex justify-between items-center">
-                    <span style={{ fontFamily: 'Roboto Mono, monospace', fontSize: '0.875rem', color: 'hsl(var(--muted-foreground))' }}>Delivery Fee:</span>
-                    <span style={{ fontFamily: 'Roboto Mono, monospace', fontSize: '0.875rem', color: '#4ade80', fontWeight: '600' }}>{zone.fee}</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span style={{ fontFamily: 'Roboto Mono, monospace', fontSize: '0.875rem', color: 'hsl(var(--muted-foreground))' }}>Delivery Days:</span>
-                    <span style={{ fontFamily: 'Roboto Mono, monospace', fontSize: '0.875rem', color: '#4ade80', fontWeight: '600' }}>{zone.days}</span>
-                  </div>
-                </div>
-              </div>
+          <ul className="farm-zones">
+            {DELIVERY_ZONES.map((zone) => (
+              <li key={zone.area} className="farm-zone">
+                <h3>{zone.area}</h3>
+                <dl>
+                  <div><dt>Delivery fee</dt><dd>{zone.fee}</dd></div>
+                  <div><dt>Delivery days</dt><dd>{zone.days}</dd></div>
+                </dl>
+              </li>
             ))}
-          </div>
-          <div className="text-center p-8 bg-white/[0.02] border border-white/10 rounded-xl">
-            <p style={{ fontFamily: 'Roboto Mono, monospace', fontSize: '0.875rem', color: 'hsl(var(--muted-foreground))' }}>
-              <strong className="text-foreground">Affiliate Partnership:</strong> Orders are fulfilled through our partner Agrotonomy. Your purchase supports local Jamaican farmers and sustainable agriculture.
-            </p>
-          </div>
+          </ul>
+          <p className="farm-note">
+            <strong>Affiliate partnership:</strong> orders are fulfilled through our partner Agrotonomy. Your purchase supports local Jamaican farmers and sustainable agriculture.
+          </p>
         </div>
       </section>
 
       {/* Partnership Section */}
-      <section className="py-20 px-6 md:px-10 bg-background">
+      <section className="py-20 px-6 md:px-10 bg-background" data-scene="tower">
         <div className="max-w-6xl mx-auto">
           <h2 style={{ fontFamily: 'Koulen, cursive', fontSize: 'clamp(2.25rem, 4vw, 3rem)', marginBottom: '4rem', color: 'hsl(var(--foreground))', textAlign: 'center' }}>Our Partnership with Agrotonomy</h2>
           <div className="grid md:grid-cols-2 gap-12 md:gap-16 items-center">
@@ -482,7 +401,7 @@ export default function FarmPage() {
                 { icon: 'L', title: 'Local Support', desc: 'Supporting Jamaican farmers' },
                 { icon: 'S', title: 'Sustainable', desc: 'Eco-friendly farming practices' }
               ].map((benefit) => (
-                <div key={benefit.title} className="flex items-center gap-5 p-5 bg-white/5 border border-white/10 rounded-xl">
+                <div key={benefit.title} className="farm-benefit">
                   <span className="text-4xl text-green-500/80" style={{ fontFamily: 'Koulen, cursive' }}>{benefit.icon}</span>
                   <div>
                     <h4 style={{ fontFamily: 'Koulen, cursive', fontSize: '1.125rem', marginBottom: '0.25rem', color: 'hsl(var(--foreground))' }}>{benefit.title}</h4>
@@ -496,7 +415,7 @@ export default function FarmPage() {
       </section>
 
       {/* CTA Section */}
-      <section className="py-20 md:py-32 px-6 md:px-10 text-center bg-background">
+      <section className="py-20 md:py-32 px-6 md:px-10 text-center bg-background" data-scene="box">
         <div className="max-w-2xl mx-auto">
           <h2 style={{ fontFamily: 'Koulen, cursive', fontSize: 'clamp(2.25rem, 4vw, 3rem)', marginBottom: '1.25rem', color: 'hsl(var(--foreground))' }}>Ready to Order Fresh Produce?</h2>
           <p style={{ fontFamily: 'Roboto Mono, monospace', fontSize: '1rem', color: 'hsl(var(--muted-foreground))', marginBottom: '2.5rem' }}>Support local farmers and enjoy farm-fresh quality</p>
@@ -675,361 +594,6 @@ export default function FarmPage() {
 
       <Footer />
 
-      <style>{`
-        .farm-hero {
-          background: #071006;
-          isolation: isolate;
-        }
-
-        .farm-hero-overlay {
-          position: absolute;
-          inset: 0;
-          z-index: 1;
-          background:
-            radial-gradient(circle at 50% 42%, transparent 0 18rem, rgba(5, 5, 5, 0.14) 34rem),
-            linear-gradient(90deg, rgba(5, 5, 5, 0.44), transparent 46%, rgba(5, 5, 5, 0.36)),
-            linear-gradient(180deg, rgba(5, 5, 5, 0.08), rgba(5, 5, 5, 0.02) 48%, rgba(5, 5, 5, 0.7));
-        }
-
-        .farm-hero-title-wrap {
-          text-align: center;
-        }
-
-        .farm-hero-kicker {
-          margin: 0 0 clamp(0.75rem, 2vw, 1.5rem);
-          font-family: 'Roboto Mono', monospace;
-          font-size: clamp(0.7rem, 1.1vw, 0.9rem);
-          letter-spacing: 0.28em;
-          color: rgba(234, 255, 214, 0.82);
-          text-transform: uppercase;
-        }
-
-        .farm-hero-scene {
-          display: none;
-        }
-
-        .farm-sun {
-          position: absolute;
-          left: 50%;
-          top: 15%;
-          width: clamp(8rem, 17vw, 16rem);
-          height: clamp(8rem, 17vw, 16rem);
-          border-radius: 50%;
-          background:
-            radial-gradient(circle, #fff7c7 0 28%, #f9be45 58%, rgba(249, 190, 69, 0) 72%);
-          transform: translateX(-50%);
-          animation: farmSunGlow 4.5s ease-in-out infinite;
-        }
-
-        .farm-cloud {
-          position: absolute;
-          top: 16%;
-          width: clamp(8rem, 18vw, 15rem);
-          height: clamp(2.5rem, 5vw, 4rem);
-          border-radius: 999px;
-          background: rgba(255, 255, 255, 0.42);
-          filter: blur(0.3px);
-          animation: farmCloudDrift 18s linear infinite;
-        }
-
-        .farm-cloud::before,
-        .farm-cloud::after {
-          content: '';
-          position: absolute;
-          bottom: 0.55rem;
-          border-radius: 50%;
-          background: inherit;
-        }
-
-        .farm-cloud::before {
-          left: 1.2rem;
-          width: 42%;
-          height: 130%;
-        }
-
-        .farm-cloud::after {
-          right: 1.4rem;
-          width: 36%;
-          height: 105%;
-        }
-
-        .farm-cloud.is-one {
-          left: -12rem;
-        }
-
-        .farm-cloud.is-two {
-          top: 26%;
-          left: 58%;
-          transform: scale(0.78);
-          opacity: 0.6;
-          animation-duration: 24s;
-          animation-delay: -10s;
-        }
-
-        .farm-hill {
-          position: absolute;
-          left: -10%;
-          right: -10%;
-          bottom: 28%;
-          height: 28%;
-          border-radius: 50% 50% 0 0;
-          background: linear-gradient(180deg, #4d8d3c, #1e5a23);
-        }
-
-        .farm-hill.is-back {
-          bottom: 35%;
-          height: 25%;
-          opacity: 0.68;
-          background: linear-gradient(180deg, #70a95d, #2f7135);
-          transform: translateX(-8%);
-        }
-
-        .farm-hill.is-front {
-          transform: translateX(9%);
-        }
-
-        .farm-field {
-          position: absolute;
-          left: -8%;
-          right: -8%;
-          bottom: -10%;
-          height: 50%;
-          overflow: hidden;
-          background:
-            linear-gradient(180deg, rgba(46, 91, 26, 0.2), rgba(9, 34, 9, 0.92)),
-            linear-gradient(90deg, #17380f, #244d17 45%, #102d0d);
-          clip-path: polygon(0 20%, 100% 0, 100% 100%, 0 100%);
-        }
-
-        .farm-field span {
-          position: absolute;
-          left: calc((var(--row-index) - 1) * 14%);
-          bottom: -18%;
-          width: 6%;
-          height: 136%;
-          border-radius: 999px 999px 0 0;
-          background: linear-gradient(180deg, rgba(194, 149, 79, 0.15), rgba(194, 149, 79, 0.58));
-          transform: rotate(14deg);
-          transform-origin: bottom center;
-          opacity: 0.72;
-        }
-
-        .farm-sprouts {
-          position: absolute;
-          left: 7%;
-          right: 7%;
-          bottom: 7%;
-          height: 31%;
-          z-index: 1;
-        }
-
-        .farm-sprouts i {
-          position: absolute;
-          left: calc((var(--sprout-index) % 9) * 11.5%);
-          bottom: calc(8% + (var(--sprout-index) % 3) * 18%);
-          width: 0.22rem;
-          height: clamp(1.5rem, 4vw, 3.4rem);
-          border-radius: 999px;
-          background: #96e06a;
-          transform: rotate(calc(-12deg + (var(--sprout-index) % 5) * 6deg)) scaleY(0.35);
-          transform-origin: bottom;
-          animation: farmSproutGrow 2.8s ease-in-out infinite;
-          animation-delay: calc(var(--sprout-index) * -0.15s);
-        }
-
-        .farm-sprouts i::before,
-        .farm-sprouts i::after {
-          content: '';
-          position: absolute;
-          bottom: 42%;
-          width: 0.9rem;
-          height: 0.45rem;
-          border-radius: 100% 0;
-          background: #75c74f;
-        }
-
-        .farm-sprouts i::before {
-          right: 0;
-          transform: rotate(-28deg);
-          transform-origin: right center;
-        }
-
-        .farm-sprouts i::after {
-          left: 0;
-          transform: rotate(28deg) scaleX(-1);
-          transform-origin: left center;
-        }
-
-        .farm-tractor {
-          position: absolute;
-          left: -12rem;
-          bottom: 24%;
-          z-index: 2;
-          width: 9.5rem;
-          height: 4.5rem;
-          animation: farmTractorPass 12s linear infinite;
-        }
-
-        .farm-tractor-body,
-        .farm-tractor-cab,
-        .farm-tractor-wheel {
-          position: absolute;
-          display: block;
-        }
-
-        .farm-tractor-body {
-          left: 1.5rem;
-          bottom: 1.1rem;
-          width: 6.8rem;
-          height: 2.1rem;
-          border-radius: 0.35rem 1rem 0.4rem 0.4rem;
-          background: #d95f2d;
-          box-shadow: inset 0 -0.4rem 0 rgba(0, 0, 0, 0.18);
-        }
-
-        .farm-tractor-cab {
-          left: 2.45rem;
-          bottom: 3rem;
-          width: 2.45rem;
-          height: 1.7rem;
-          border-radius: 0.4rem 0.4rem 0 0;
-          background: rgba(220, 245, 255, 0.72);
-          border: 0.22rem solid #d95f2d;
-          border-bottom: 0;
-        }
-
-        .farm-tractor-wheel {
-          bottom: 0.15rem;
-          border-radius: 50%;
-          background: #111;
-          border: 0.35rem solid #2b2b2b;
-          animation: farmWheelSpin 0.8s linear infinite;
-        }
-
-        .farm-tractor-wheel::after {
-          content: '';
-          position: absolute;
-          inset: 32%;
-          border-radius: 50%;
-          background: #f5c542;
-        }
-
-        .farm-tractor-wheel.is-large {
-          left: 1.7rem;
-          width: 2.35rem;
-          height: 2.35rem;
-        }
-
-        .farm-tractor-wheel.is-small {
-          right: 1.2rem;
-          width: 1.65rem;
-          height: 1.65rem;
-        }
-
-        .farm-loader-card {
-          position: absolute;
-          right: clamp(1rem, 4vw, 3rem);
-          top: clamp(6rem, 12vh, 8rem);
-          z-index: 2;
-          display: grid;
-          gap: 0.35rem;
-          padding: 0.9rem 1rem;
-          border: 1px solid rgba(234, 255, 214, 0.24);
-          border-radius: 1rem;
-          background: rgba(7, 16, 6, 0.46);
-          backdrop-filter: blur(14px);
-          font-family: 'Roboto Mono', monospace;
-          text-transform: uppercase;
-          box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.22);
-        }
-
-        .farm-loader-card span {
-          font-size: 0.68rem;
-          letter-spacing: 0.2em;
-          color: rgba(234, 255, 214, 0.72);
-        }
-
-        .farm-loader-card strong {
-          font-size: 0.78rem;
-          font-weight: 400;
-          letter-spacing: 0.08em;
-          color: #c8ff9b;
-        }
-
-        @keyframes farmSunGlow {
-          0%, 100% {
-            transform: translateX(-50%) scale(1);
-            filter: brightness(1);
-          }
-
-          50% {
-            transform: translateX(-50%) scale(1.04);
-            filter: brightness(1.12);
-          }
-        }
-
-        @keyframes farmCloudDrift {
-          0% {
-            transform: translateX(0);
-          }
-
-          100% {
-            transform: translateX(calc(100vw + 24rem));
-          }
-        }
-
-        @keyframes farmSproutGrow {
-          0%, 100% {
-            transform: rotate(calc(-12deg + (var(--sprout-index) % 5) * 6deg)) scaleY(0.5);
-          }
-
-          50% {
-            transform: rotate(calc(-12deg + (var(--sprout-index) % 5) * 6deg)) scaleY(1);
-          }
-        }
-
-        @keyframes farmTractorPass {
-          0% {
-            transform: translateX(0);
-          }
-
-          100% {
-            transform: translateX(calc(100vw + 22rem));
-          }
-        }
-
-        @keyframes farmWheelSpin {
-          0% {
-            transform: rotate(0deg);
-          }
-
-          100% {
-            transform: rotate(360deg);
-          }
-        }
-
-        @media (max-width: 768px) {
-          .farm-hero-title-wrap {
-            padding: 2rem 1rem 4rem;
-          }
-
-          .farm-hero-kicker {
-            max-width: 18rem;
-            line-height: 1.6;
-          }
-
-          .farm-loader-card {
-            left: 1rem;
-            right: 1rem;
-            top: 5.5rem;
-          }
-
-          .farm-tractor {
-            bottom: 28%;
-            transform: scale(0.8);
-          }
-        }
-      `}</style>
     </div>
   );
 }
