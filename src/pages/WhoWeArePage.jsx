@@ -61,6 +61,7 @@ const principles = [
 ];
 
 const positions = [
+  /*
   {
     title: 'Frontend Developer',
     type: 'Full-Time',
@@ -82,6 +83,7 @@ const positions = [
     description:
       'Design digital products and interfaces that balance usability, clarity, and visual character.',
   },
+  */
   {
     title: 'Marketer',
     type: 'Full-Time',
