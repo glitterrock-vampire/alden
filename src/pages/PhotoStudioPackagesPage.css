@@ -1,4 +1,4 @@
-.photo-packages-hero {
+/* .photo-packages-hero {
   min-height: auto;
   padding-bottom: clamp(4rem, 8vw, 7rem);
 }
@@ -218,7 +218,6 @@
   line-height: 1.7;
 }
 
-/* Keep package copy aligned with the site's standard body scale. */
 .photo-packages-page .photo-package-card__summary {
   font-size: 1rem;
 }
@@ -251,4 +250,4 @@
   .photo-packages-switch a {
     transition: none;
   }
-}
+} */

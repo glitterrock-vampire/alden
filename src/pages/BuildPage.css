@@ -184,7 +184,7 @@
 
   overflow: hidden;
 
-  background: #080808;
+  background: transparent;
   color: var(--build-cream);
 }
 
@@ -194,6 +194,8 @@
    -------------------------------------------------------------------------- */
 
 .build-hero-video {
+  display: none;
+
   position: absolute;
   inset: 0;
 

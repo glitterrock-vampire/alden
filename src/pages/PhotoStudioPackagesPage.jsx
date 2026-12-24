@@ -2,44 +2,36 @@ import { Link } from 'react-router-dom';
 import Navbar from '@/components/home/Navbar';
 import Footer from '@/components/home/Footer';
 import { createContactMailto } from '@/lib/contact';
-import {
-  PHOTO_STUDIO_PACKAGES,
-  PHOTO_STUDIO_PACKAGE_NOTES,
-} from './photoStudioPackagesData';
+import PhotoStudioScene, { useScrollScene } from './PhotoStudioScene';
+import { PHOTO_STUDIO_PACKAGES, PHOTO_STUDIO_PACKAGE_NOTES } from './photoStudioPackagesData';
 import './PhotoStudioServicesPage.css';
 import './PhotoStudioPackagesPage.css';
+import './PhotoStudioScroll.css';
+
+// Each package owns the scene that matches its kind of shoot.
+const SCENE_BY_PACKAGE = { session: 'studio', event: 'flash', brand: 'turntable' };
 
 function CheckIcon() {
   return (
-    <svg
-      viewBox="0 0 16 16"
-      aria-hidden="true"
-      className="photo-package-check"
-    >
-      <path
-        d="M3.2 8.4 6.1 11.2 12.8 4.4"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="square"
-      />
+    <svg viewBox="0 0 16 16" aria-hidden="true" className="photo-package-check">
+      <path d="M3.2 8.4 6.1 11.2 12.8 4.4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="square" />
     </svg>
   );
 }
 
 export default function PhotoStudioPackagesPage() {
+  const scene = useScrollScene('camera');
+
   return (
-    <main className="photo-studio-page photo-packages-page">
+    <main className="photo-studio-page photo-packages-page ps-scroll">
+      <PhotoStudioScene scene={scene} />
       <Navbar />
 
-      <section className="photo-studio-hero photo-packages-hero">
+      <section className="photo-studio-hero photo-packages-hero" data-scene="camera">
         <div className="photo-studio-container">
           <div className="photo-studio-hero-grid">
             <div className="photo-studio-hero-main">
-              <p className="photo-studio-eyebrow">
-                Pricing packages
-              </p>
-
+              <p className="photo-studio-eyebrow">Pricing packages</p>
               <h1>
                 Choose
                 <br />
@@ -48,27 +40,15 @@ export default function PhotoStudioPackagesPage() {
             </div>
 
             <div className="photo-studio-hero-side">
-              <span className="photo-studio-index">
-                USD
-              </span>
-
+              <span className="photo-studio-index">USD</span>
               <p>
-                Three ways to book the studio — portraits,
-                events, and commercial work. Prices are
-                quoted in US dollars.
+                Three ways to book the studio — portraits, events, and commercial work. Prices are quoted in US
+                dollars.
               </p>
 
-              <nav
-                className="photo-packages-switch"
-                aria-label="Photo Studio pages"
-              >
-                <Link to="/studios/photo-studio/services">
-                  Work
-                </Link>
-                <Link
-                  to="/studios/photo-studio/packages"
-                  aria-current="page"
-                >
+              <nav className="photo-packages-switch" aria-label="Photo Studio pages">
+                <Link to="/studios/photo-studio/services">Work</Link>
+                <Link to="/studios/photo-studio/packages" aria-current="page">
                   Packages
                 </Link>
               </nav>
@@ -83,59 +63,43 @@ export default function PhotoStudioPackagesPage() {
         <div className="photo-studio-container">
           <div className="photo-studio-section-header photo-packages-section-header">
             <div>
-              <span className="photo-studio-section-number">
-                01
-              </span>
-              <span className="photo-studio-section-label">
-                Package deals
-              </span>
+              <span className="photo-studio-section-number">01</span>
+              <span className="photo-studio-section-label">Package deals</span>
             </div>
-            <p>
-              Pick a starting deal. Hours, locations, and
-              usage are confirmed before the shoot.
-            </p>
+            <p>Pick a starting deal. Hours, locations, and usage are confirmed before the shoot.</p>
           </div>
 
-          <div className="photo-packages-grid">
-            {PHOTO_STUDIO_PACKAGES.map((pkg) => {
-              const mailto = createContactMailto(
-                `Photo Studio — ${pkg.name} package`,
-                {
-                  Package: pkg.name,
-                  Message: `I want to book the ${pkg.name} package.`,
-                },
-              );
+          <div className="pkg-list">
+            {PHOTO_STUDIO_PACKAGES.map((pkg, i) => {
+              const mailto = createContactMailto(`Photo Studio — ${pkg.name} package`, {
+                Package: pkg.name,
+                Message: `I want to book the ${pkg.name} package.`,
+              });
 
               return (
                 <article
                   key={pkg.id}
-                  className={`photo-package-card${
-                    pkg.featured ? ' is-featured' : ''
-                  }`}
+                  className={`pkg-row${pkg.featured ? ' is-featured' : ''}`}
+                  data-scene={SCENE_BY_PACKAGE[pkg.id] || 'camera'}
                 >
-                  <header className="photo-package-card__head">
+                  <div className="pkg-main">
                     <div className="photo-package-card__meta">
-                      <span>{pkg.tag}</span>
-                      {pkg.featured && (
-                        <strong>Most popular</strong>
-                      )}
+                      <span>{String(i + 1).padStart(2, '0')} · {pkg.tag}</span>
+                      {pkg.featured && <strong>Most popular</strong>}
                     </div>
                     <h2>{pkg.name}</h2>
                     <p className="photo-package-card__price">
                       <b>{pkg.price}</b>
                       <span>{pkg.cadence}</span>
                     </p>
-                    <p className="photo-package-card__summary">
-                      {pkg.summary}
-                    </p>
-                  </header>
+                    <p className="photo-package-card__summary">{pkg.summary}</p>
+                    <a className="photo-package-cta" href={mailto}>
+                      <span>Book this package</span>
+                      <strong>↗</strong>
+                    </a>
+                  </div>
 
-                  <a className="photo-package-cta" href={mailto}>
-                    <span>Book this package</span>
-                    <strong>↗</strong>
-                  </a>
-
-                  <ul>
+                  <ul className="pkg-includes">
                     {pkg.includes.map((item) => (
                       <li key={item}>
                         <CheckIcon />
@@ -150,11 +114,9 @@ export default function PhotoStudioPackagesPage() {
         </div>
       </section>
 
-      <section className="photo-studio-statement">
+      <section className="photo-studio-statement" data-scene="prints">
         <div className="photo-studio-container">
-          <span className="photo-studio-section-number">
-            02
-          </span>
+          <span className="photo-studio-section-number">02</span>
 
           <h2>
             Quoted from the package.
@@ -169,10 +131,7 @@ export default function PhotoStudioPackagesPage() {
               ))}
             </ul>
 
-            <Link
-              className="photo-studio-contact"
-              to="/studios/photo-studio/services"
-            >
+            <Link className="photo-studio-contact" to="/studios/photo-studio/services">
               <span>See the work</span>
               <strong>↗</strong>
             </Link>
