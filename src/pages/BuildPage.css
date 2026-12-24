@@ -21,7 +21,7 @@
 
 .build-page .build-hero-title h1 {
   font-size: clamp(5rem, 14vw, 13rem);
-  line-height: .78;
+  line-height: .82;
   letter-spacing: -.03em;
 }
 
@@ -283,7 +283,8 @@
 
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
+  gap: clamp(24px, 3.5vh, 42px);
 }
 
 .build-hero-kicker {
@@ -308,7 +309,7 @@
 
 .build-hero-title h1 {
   font-size: clamp(90px, 13vw, 220px);
-  line-height: 0.76;
+  line-height: 0.82;
   letter-spacing: -0.05em;
 
   text-shadow:
@@ -324,6 +325,7 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
+  margin-top: clamp(8px, 1.5vh, 16px);
 }
 
 .build-hero-bottom p {
@@ -981,7 +983,7 @@
 
   .build-hero-title h1 {
     font-size: clamp(68px, 19vw, 130px);
-    line-height: 0.78;
+    line-height: 0.82;
   }
 
   .build-hero-bottom {

@@ -237,7 +237,7 @@ export default function BuildPage() {
       {/* HERO                                                             */}
       {/* ================================================================ */}
 
-      <section className="build-hero">
+      <section className="build-hero" data-scene="site" data-lit="off">
         <div className="build-hero-video">
           <video
             className="build-hero-video-element"

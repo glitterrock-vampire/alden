@@ -1,6 +1,6 @@
 /* =========================================================
    ALDEN PHOTO STUDIO — scroll-driven 3D background
-   Import AFTER PhotoStudioServicesPage.css / PhotoStudioPackagesPage.css.
+   Import AFTER PhotoStudioServicesPage.css.
    The fixed canvas sits behind the page; sections become transparent and
    the filters and cards are replaced by open rows.
    ========================================================= */

@@ -5,7 +5,6 @@ import { createContactMailto } from '@/lib/contact';
 import PhotoStudioScene, { useScrollScene } from './PhotoStudioScene';
 import { PHOTO_STUDIO_PACKAGES, PHOTO_STUDIO_PACKAGE_NOTES } from './photoStudioPackagesData';
 import './PhotoStudioServicesPage.css';
-import './PhotoStudioPackagesPage.css';
 import './PhotoStudioScroll.css';
 
 // Each package owns the scene that matches its kind of shoot.
