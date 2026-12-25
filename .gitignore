@@ -26,3 +26,4 @@ dist-ssr
 public/videos/14194634_3840_2160_30fps.mp4
 # Playwright CLI output (may contain credentials)
 .playwright-cli/
+.vercel

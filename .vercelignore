@@ -1,0 +1,10 @@
+dist
+node_modules
+.git
+.agents
+.claude
+.playwright-cli
+test-screenshots
+
+# The Build hero video is hidden and exceeds Vercel's upload limit.
+public/videos
