@@ -1,6 +1,10 @@
 {
   "routes": [
     { "handle": "filesystem" },
+    {
+      "src": "/(build|farm|spring|springs|haulage|contact|core|privacy|terms|about|about/.*|studios|studios/.*|portfolio/.*|ecosystem)",
+      "dest": "/index.html"
+    },
     { "src": "/(.*)", "dest": "/404.html", "status": 404 }
   ],
   "headers": [
