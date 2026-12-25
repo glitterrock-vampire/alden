@@ -1,0 +1,32 @@
+name: Publish ALDEN LinkedIn post
+
+on:
+  schedule:
+    - cron: '0 14 * * 1,3,5'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: alden-linkedin-post
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Publish rotating post
+        env:
+          LINKEDIN_POST_URL: ${{ vars.LINKEDIN_POST_URL }}
+          LINKEDIN_POST_SECRET: ${{ secrets.LINKEDIN_POST_SECRET }}
+        run: node scripts/linkedin-post.mjs
