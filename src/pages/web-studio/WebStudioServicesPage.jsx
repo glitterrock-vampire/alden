@@ -466,7 +466,7 @@ export default function WebStudioServicesPage() {
 
             <div className="studio-pricing-preview">
               <span>Website builds start at</span>
-              <strong>$950 USD</strong>
+              <strong>$900 USD</strong>
               <Link
                 to="/studios/web-studio/packages"
                 className="studio-pricing-link"
@@ -491,7 +491,7 @@ export default function WebStudioServicesPage() {
             <h2>
               Website builds from
               <br />
-              <strong>$950 USD</strong>
+              <strong>$900 USD</strong>
             </h2>
             <Link
               to="/studios/web-studio/packages"

@@ -6,6 +6,7 @@ import MarqueeStrip from '@/components/home/MarqueeStrip';
 import EcosystemSection from '@/components/home/EcosystemSection';
 import AboutSection from '@/components/home/AboutSection';
 import Footer from '@/components/home/Footer';
+import Seo from '@/components/Seo';
 
 // Static pages — bundled normally
 import WhoWeArePage from '@/pages/WhoWeArePage';
@@ -17,6 +18,8 @@ import WebStudioPackagesPage from '@/pages/web-studio/WebStudioPackagesPage';
 import CorePage from '@/pages/CorePage';
 import SpringsPage from '@/pages/SpringsPage';
 import HaulagePage from '@/pages/HaulagePage';
+import LegalPage from '@/pages/LegalPage';
+import NotFoundPage from '@/pages/NotFoundPage';
 
 // 3D pages — lazy loaded so Three.js/R3F never blocks initial render
 const FarmPage  = lazy(() => import('@/pages/FarmPage'));
@@ -73,6 +76,7 @@ export default function App() {
   return (
     <Router>
       <ScrollToTop />
+      <Seo />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/studios" element={<Navigate replace to="/#studios" />} />
@@ -98,6 +102,9 @@ export default function App() {
         <Route path="/studios/web-studio/packages"    element={<WebStudioPackagesPage />} />
         <Route path="/studios/web-studio/portfolio"   element={<WebStudioServicesPage />} />
         <Route path="/core" element={<CorePage />} />
+        <Route path="/privacy" element={<LegalPage type="privacy" />} />
+        <Route path="/terms" element={<LegalPage type="terms" />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </Router>
   );

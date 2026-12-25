@@ -17,6 +17,14 @@ const navigation = [
     label: 'Careers',
     href: '/about/careers',
   },
+  {
+    label: 'Privacy',
+    href: '/privacy',
+  },
+  {
+    label: 'Terms',
+    href: '/terms',
+  },
 ];
 
 const socials = [

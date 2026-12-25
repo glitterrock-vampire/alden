@@ -30,11 +30,11 @@ const LANES = [
 ];
 
 const SERVICES = [
-  { tag: 'Within the Corporate Area', title: 'Local runs', price: 'From J$ 24,000', per: 'per run', trailer: 'van',
+  { tag: 'Within the Corporate Area', title: 'Local runs', price: 'Quote per trip', per: 'by route and load', trailer: 'van',
     summary: 'Port, warehouse and depot moves around Kingston and St. Catherine.',
     facts: ['Up to 24 t', 'Same-day pickup', 'Container and pallet moves', 'Driver waits during loading'],
     cta: 'Price a local run', href: '#lanes' },
-  { tag: 'Island-wide', badge: 'Most booked', title: 'Long haul', price: 'From J$ 58,000', per: 'per trip', trailer: 'reefer',
+  { tag: 'Island-wide', badge: 'Most booked', title: 'Long haul', price: 'Quote per trip', per: 'or per tonne', trailer: 'reefer',
     summary: 'Kingston to Mandeville, Ocho Rios, Montego Bay, Negril and back.',
     facts: ['Up to 28 t', 'Van, flatbed, reefer and tanker', 'Return loads priced in', 'Delivery confirmation on arrival'],
     cta: 'Price a long haul', href: '#lanes' },
@@ -42,7 +42,7 @@ const SERVICES = [
     summary: 'A named truck and driver on your schedule, for regular supply runs.',
     facts: ['Fixed days', 'Locked rate', 'Fuel price held for the term', 'One invoice line per run'],
     cta: 'Ask about a contract', href: '#contact' },
-  { tag: 'Recovery, all hours', badge: '24 / 7', title: 'Wreckage', price: 'Call-out from J$ 35,000', per: 'plus per km towed', trailer: 'wrecker',
+  { tag: 'Recovery, all hours', badge: '24 / 7', title: 'Wreckage', price: 'J$22,500', per: 'first 5 km · plus J$800/km', trailer: 'wrecker',
     summary: 'Recovery and towing for broken-down trucks, trailers and heavy equipment, anywhere on the island.',
     facts: ['Tows up to 40 t', '25 t winch pull', 'Boom and winch recovery', 'Lift-and-tow protects drivetrains', 'Roadside assist first'],
     cta: 'Price a wrecker job', href: '#lanes' },
@@ -757,9 +757,11 @@ export default function AldensHaulage() {
   const load = Math.min(weight, t.max);
   const est = useMemo(() => {
     const hours = lane.km / 42 + 1;
-    const price = Math.round((12000 + lane.km * t.rate * (0.6 + 0.4 * load / t.max)) / 500) * 500;
+    const price = trailer === 'wrecker'
+      ? 22500 + Math.max(0, lane.km - 5) * 800
+      : Math.round((12000 + lane.km * t.rate * (0.6 + 0.4 * load / t.max)) / 500) * 500;
     return { km: lane.km + ' km', time: '~' + (Math.round(hours * 2) / 2) + ' h', price: 'J$ ' + price.toLocaleString('en-US') };
-  }, [lane, t, load]);
+  }, [lane, t, load, trailer]);
 
   // Create the Three.js scene once.
   useEffect(() => {
@@ -856,7 +858,7 @@ export default function AldensHaulage() {
                 </li>
               ))}
             </ul>
-            <p className="web-packages-footnotes">Sample rates and specs for this preview. Replace them with Alden's real figures before launch.</p>
+            <p className="web-packages-footnotes">Haulage quotes are confirmed per trip or tonne. Wreckage rates follow the Transport Authority maximums; approved-wrecker status must be confirmed.</p>
           </div>
         </section>
 
@@ -884,7 +886,7 @@ export default function AldensHaulage() {
                 <div><dt>Estimate</dt><dd className="gold">{est.price}</dd></div>
               </dl>
               <a className="web-services-solid-link" href="#contact" style={{ width: '100%' }}>Request this quote <span aria-hidden="true">↗</span></a>
-              <p className="fine">Distances are approximate road figures. Estimate uses sample rates in Jamaican dollars.</p>
+              <p className="fine">Distances are approximate. Wreckage estimates use the truck or bus maximum: J$22,500 for the first 5 km plus J$800 per extra km.</p>
             </div>
           </div>
         </section>

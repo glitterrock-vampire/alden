@@ -66,7 +66,7 @@ const FARM_PRODUCTS = [
   {
     name: "Weekly Produce Box",
     description: "Seasonal vegetables and fruits",
-    price: "USD $25/box",
+    price: "J$3,800-4,200/box",
     category: "produce",
     inStock: true,
     image: "https://images.unsplash.com/photo-1542838132-92c53300491e?w=400&h=300&fit=crop",
@@ -253,7 +253,8 @@ export default function FarmPage() {
   };
 
   const cartTotal = cart.reduce((sum, item) => {
-    const price = parseFloat(item.price.replace(/[^0-9.]/g, ''));
+    const priceText = item.price.match(/[\d,.]+/)?.[0] || '0';
+    const price = parseFloat(priceText.replace(/,/g, ''));
     return sum + (price * item.quantity);
   }, 0);
 

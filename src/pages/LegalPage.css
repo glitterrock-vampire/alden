@@ -1,0 +1,52 @@
+.legal-page {
+  min-height: 100vh;
+  background: #f4f1ea;
+  color: #111;
+}
+
+.legal-page__main {
+  padding: 160px 0 120px;
+}
+
+.legal-page__shell {
+  width: min(760px, calc(100% - 40px));
+  margin: 0 auto;
+}
+
+.legal-page__eyebrow,
+.legal-page__updated {
+  font: 500 .68rem/1.4 'Roboto Mono', monospace;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #806416;
+}
+
+.legal-page h1 {
+  margin: 1.25rem 0 0;
+  font: 400 clamp(4rem, 10vw, 8rem)/.84 'Koulen', sans-serif;
+  text-transform: uppercase;
+}
+
+.legal-page__updated {
+  margin-top: 1.5rem;
+  color: #6f6c65;
+}
+
+.legal-page section {
+  margin-top: 4rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(17, 17, 17, .18);
+}
+
+.legal-page h2 {
+  margin: 0;
+  font: 400 1.8rem/1.1 'Koulen', sans-serif;
+  text-transform: uppercase;
+}
+
+.legal-page section p {
+  max-width: 65ch;
+  margin: 1rem 0 0;
+  font: .95rem/1.8 'Roboto Mono', monospace;
+  color: #4f4c47;
+}

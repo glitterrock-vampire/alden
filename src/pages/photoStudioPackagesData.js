@@ -21,7 +21,7 @@ export const PHOTO_STUDIO_PACKAGES = [
     name: 'Event day',
     tag: 'Most popular',
     featured: true,
-    price: '$750+',
+    price: '$850+',
     cadence: 'USD',
     summary:
       'Coverage for weddings, launches, and gatherings — people, atmosphere, and the moments in between.',
@@ -57,6 +57,8 @@ export const PHOTO_STUDIO_PACKAGES = [
 
 export const PHOTO_STUDIO_PACKAGE_NOTES = [
   'All prices are quoted in US dollars (USD).',
+  'Local Kingston mini sessions are J$20,000-25,000.',
+  'Event-day coverage includes 6 hours; extra coverage is US$150 per hour.',
   'Items marked * are scoped during the briefing and may be billed separately.',
   'Travel outside Kingston, extra hours, and rushed delivery are quoted on top.',
 ];

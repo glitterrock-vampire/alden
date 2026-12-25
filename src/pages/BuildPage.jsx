@@ -18,7 +18,7 @@ const CONSTRUCTION_SERVICES = [
     title: 'Steel Frame Homes',
     description:
       'One-bedroom steel-frame homes, with layouts available up to three bedrooms.',
-    price: 'From $46,980 USD',
+    price: 'From J$12,000 / sq ft',
     size: '1–3 BR · 440 sq ft base',
     timeline: '3–4 months',
     features: [
@@ -35,7 +35,7 @@ const CONSTRUCTION_SERVICES = [
     title: 'Container Homes',
     description:
       'A compact 20-foot home with one bedroom, kitchen, and bath. Larger layouts are available.',
-    price: 'From $16,500 USD',
+    price: 'From J$12,000 / sq ft',
     size: 'Studio–2 BR · 160 sq ft base',
     timeline: '2–3 months',
     features: [
@@ -52,7 +52,7 @@ const CONSTRUCTION_SERVICES = [
     title: 'Blueprint Packages',
     description:
       'Build-ready plans with materials lists and a step-by-step construction guide.',
-    price: 'From $950 USD',
+    price: '1.5% of build cost',
     size: 'Plans up to 1,000 sq ft',
     timeline: 'DIY',
     features: [
@@ -178,6 +178,90 @@ function HomeTypeRow({ service }) {
         ))}
       </ul>
     </li>
+  );
+}
+
+function ContainerImportCalculator() {
+  const [factoryPrice, setFactoryPrice] = useState(5000);
+  const [freight, setFreight] = useState(3650);
+  const [dutyRate, setDutyRate] = useState(0);
+
+  const cif = factoryPrice + freight;
+  const duty = cif * (dutyRate / 100);
+  const taxAllowance = cif * 0.21;
+  const landedUsd = cif + duty + taxAllowance;
+  const landedJmd = landedUsd * 159;
+
+  const formatUsd = (value) => new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    maximumFractionDigits: 0,
+  }).format(value);
+
+  const formatJmd = (value) => `J$${new Intl.NumberFormat('en-US', {
+    maximumFractionDigits: 0,
+  }).format(value)}`;
+
+  const updateNumber = (setter, max = Infinity) => (event) => {
+    setter(Math.min(max, Math.max(0, Number(event.target.value) || 0)));
+  };
+
+  return (
+    <div className="container-import-calculator">
+      <div className="container-import-calculator__head">
+        <span>Rough landed-cost calculator</span>
+        <p>Planning estimate only. Confirm duty, fees, freight and the exact HS code with a licensed customs broker.</p>
+      </div>
+
+      <div className="container-import-calculator__fields">
+        <label htmlFor="container-factory">
+          Factory price (USD)
+          <input
+            id="container-factory"
+            type="number"
+            min="0"
+            step="100"
+            value={factoryPrice}
+            onChange={updateNumber(setFactoryPrice)}
+          />
+        </label>
+        <label htmlFor="container-freight">
+          Sea freight (USD)
+          <input
+            id="container-freight"
+            type="number"
+            min="0"
+            step="100"
+            value={freight}
+            onChange={updateNumber(setFreight)}
+          />
+        </label>
+        <label htmlFor="container-duty">
+          Duty rate (%)
+          <input
+            id="container-duty"
+            type="number"
+            min="0"
+            max="100"
+            step="0.5"
+            value={dutyRate}
+            onChange={updateNumber(setDutyRate, 100)}
+          />
+        </label>
+      </div>
+
+      <dl className="container-import-calculator__results" aria-live="polite">
+        <div><dt>CIF shell</dt><dd>{formatUsd(cif)}</dd></div>
+        <div><dt>Duty</dt><dd>{formatUsd(duty)}</dd></div>
+        <div><dt>Tax and fee allowance (21%)</dt><dd>{formatUsd(taxAllowance)}</dd></div>
+        <div className="is-total"><dt>Estimated landed shell</dt><dd>{formatUsd(landedUsd)}</dd></div>
+        <div><dt>Approximate JMD</dt><dd>{formatJmd(landedJmd)}</dd></div>
+      </dl>
+
+      <p className="container-import-calculator__note">
+        This excludes customs administration fees, inland haulage, foundation, utilities, fit-out, permits and installation. The 21% allowance is a planning figure, not a customs ruling.
+      </p>
+    </div>
   );
 }
 
@@ -367,7 +451,7 @@ export default function BuildPage() {
           </ul>
 
           <p className="home-types-pricing-note">
-            Home prices are starting estimates; final costs vary by layout,
+            Construction is quoted from J$12,000 per sq ft; final costs vary by layout,
             site, delivery, utilities, permits, and finishes. Blueprint pricing
             excludes site-specific engineering and approval fees.
           </p>
@@ -375,12 +459,60 @@ export default function BuildPage() {
       </section>
 
       {/* ================================================================ */}
-      {/* PROCESS                                                          */}
+      {/* IMPORT TO ORDER                                                  */}
       {/* ================================================================ */}
 
+      <section className="build-section build-import" data-scene="container" data-lit="off">
+        <div className="build-section-inner">
+          <div className="section-index">04 / IMPORT TO ORDER</div>
+
+          <div className="container-import-layout">
+            <div className="container-import-copy">
+              <h2>
+                IMPORT
+                <br />
+                <span>TO ORDER.</span>
+              </h2>
+              <p>
+                Drop shipping is not workable for container homes. The supplier ships a shell, while the customer still needs customs clearance, a permit, foundation, utilities, fit-out and installation.
+              </p>
+              <p>
+                Alden Build can instead manage an import-to-order package from factory selection to on-site completion.
+              </p>
+            </div>
+
+            <div className="container-import-details">
+              <div className="container-import-platforms">
+                <span>Supplier platforms</span>
+                <ul>
+                  <li><strong>Alibaba</strong> Best starting point, with the widest supplier range and Trade Assurance.</li>
+                  <li><strong>Global Sources</strong> Good second opinion for specialised construction suppliers.</li>
+                  <li><strong>Made-in-China</strong> Useful for construction and steel, but verify whether the seller is a factory or trading company.</li>
+                </ul>
+              </div>
+
+              <div className="container-import-pilot">
+                <span>Pilot before scale</span>
+                <ol>
+                  <li>Send the same written specification to five suppliers.</li>
+                  <li>Audit the top two by live factory video and buyer references.</li>
+                  <li>Order one pilot through Trade Assurance with milestone payments.</li>
+                  <li>Inspect before production, during production and before shipment.</li>
+                  <li>Confirm customs classification, BSJ assessment and the permit.</li>
+                  <li>Take deposits for more units only after the pilot clears.</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+
+          <ContainerImportCalculator />
+        </div>
+      </section>
+
+      {/* PROCESS                                                          */}
       <section className="build-section build-process">
         <div className="build-section-inner">
-          <div className="section-index">04 / THE PROCESS</div>
+          <div className="section-index">05 / THE PROCESS</div>
 
           <div className="build-process-layout">
             <div className="build-process-heading">
@@ -442,7 +574,7 @@ export default function BuildPage() {
       {/* FAQ */}
       <section id="faq" className="build-section build-faq" data-scene="home" data-lit="off">
         <div className="build-section-inner">
-          <div className="section-index">05 / GOOD TO KNOW</div>
+          <div className="section-index">06 / GOOD TO KNOW</div>
           <div className="build-faq-layout">
             <div>
               <h2>QUESTIONS<br /><span>BEFORE YOU BUILD.</span></h2>
@@ -471,7 +603,7 @@ export default function BuildPage() {
         data-lit="on"
       >
         <div className="build-section-inner">
-          <div className="section-index">06 / EARLY ACCESS</div>
+          <div className="section-index">07 / EARLY ACCESS</div>
 
           <div className="waitlist-layout">
             <div className="waitlist-intro">

@@ -35,15 +35,36 @@ const inquiryTypes = [
 ];
 
 export default function ContactPage() {
+  const [formStartedAt] = useState(() => Date.now());
+  const [formStatus, setFormStatus] = useState('');
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     inquiryType: 'New Project',
     message: '',
+    website: '',
   });
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (formData.website) {
+      setFormStatus('Unable to submit this request.');
+      return;
+    }
+    if (Date.now() - formStartedAt < 2500) {
+      setFormStatus('Please take a moment to review your message before sending.');
+      return;
+    }
+
+    const now = Date.now();
+    const lastSubmit = Number(window.localStorage.getItem('alden-contact-last-submit') || 0);
+    if (now - lastSubmit < 30000) {
+      setFormStatus('Please wait a moment before sending another request.');
+      return;
+    }
+    window.localStorage.setItem('alden-contact-last-submit', String(now));
+
+    setFormStatus('Opening your email app with the request ready.');
     const mailtoLink = createContactMailto(
       `Contact: ${formData.inquiryType} - ${formData.name}`,
       {
@@ -57,11 +78,15 @@ export default function ContactPage() {
   };
 
   const handleChange = (e) => {
+    setFormStatus('');
     setFormData({
       ...formData,
       [e.target.name]: e.target.value,
     });
   };
+
+  const depositHref = import.meta.env.VITE_WIPAY_PAYMENT_URL
+    || `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Request a deposit invoice')}`;
 
   return (
     <div className="contact-page">
@@ -199,6 +224,19 @@ export default function ContactPage() {
             className="contact-form"
             onSubmit={handleSubmit}
           >
+            <div className="contact-form__honeypot" aria-hidden="true">
+              <label htmlFor="website">Website</label>
+              <input
+                id="website"
+                name="website"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                value={formData.website}
+                onChange={handleChange}
+              />
+            </div>
+
             <div className="contact-form__row">
               <div className="contact-form__field">
                 <label htmlFor="name">Name</label>
@@ -263,7 +301,18 @@ export default function ContactPage() {
               Send Message
               <span>↗</span>
             </button>
+            <p className="contact-form__status" aria-live="polite">{formStatus}</p>
           </form>
+
+          <a
+            className="contact-form__deposit"
+            href={depositHref}
+            target={import.meta.env.VITE_WIPAY_PAYMENT_URL ? '_blank' : undefined}
+            rel={import.meta.env.VITE_WIPAY_PAYMENT_URL ? 'noreferrer' : undefined}
+          >
+            {import.meta.env.VITE_WIPAY_PAYMENT_URL ? 'Pay a deposit' : 'Request a deposit invoice'}
+            <span aria-hidden="true">↗</span>
+          </a>
         </div>
       </section>
 
