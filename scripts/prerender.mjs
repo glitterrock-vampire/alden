@@ -1,4 +1,4 @@
-import { spawn, spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { chromium } from '@playwright/test';
@@ -11,24 +11,7 @@ const routes = [
   '/privacy', '/terms',
 ];
 
-if (process.env.VERCEL) {
-  const deps = spawnSync(
-    process.execPath,
-    [resolve('node_modules/@playwright/test/cli.js'), 'install-deps', 'chromium'],
-    { cwd: resolve('.'), stdio: 'inherit' },
-  );
-  if (deps.status !== 0) {
-    throw new Error('Playwright Chromium system dependency installation failed');
-  }
-  const install = spawnSync(
-    process.execPath,
-    [resolve('node_modules/@playwright/test/cli.js'), 'install', 'chromium'],
-    { cwd: resolve('.'), stdio: 'inherit' },
-  );
-  if (install.status !== 0) {
-    throw new Error('Playwright Chromium installation failed');
-  }
-}
+if (process.env.VERCEL) process.exit(0);
 
 const server = spawn(
   process.execPath,
