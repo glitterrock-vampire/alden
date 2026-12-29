@@ -97,12 +97,12 @@ export default function App() {
         <Route path="/about/careers"    element={<WhoWeArePage />} />
         <Route path="/about"            element={<WhoWeArePage />} />
         <Route path="/portfolio/photography"          element={<Navigate replace to="/studios/photo-studio/services" />} />
-        <Route path="/portfolio/web"                  element={<WebStudioServicesPage />} />
+        <Route path="/portfolio/web"                  element={<Navigate replace to="/studios/web-studio/services" />} />
         <Route path="/studios/web-studio"             element={<Navigate replace to="/studios/web-studio/services" />} />
         <Route path="/web-studio"                     element={<Navigate replace to="/studios/web-studio/services" />} />
         <Route path="/studios/web-studio/services"    element={<WebStudioServicesPage />} />
         <Route path="/studios/web-studio/packages"    element={<WebStudioPackagesPage />} />
-        <Route path="/studios/web-studio/portfolio"   element={<WebStudioServicesPage />} />
+        <Route path="/studios/web-studio/portfolio"   element={<Navigate replace to="/studios/web-studio/services" />} />
         <Route path="/core" element={<CorePage />} />
         <Route path="/privacy" element={<LegalPage type="privacy" />} />
         <Route path="/terms" element={<LegalPage type="terms" />} />

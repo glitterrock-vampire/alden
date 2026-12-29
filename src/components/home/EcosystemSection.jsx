@@ -52,7 +52,7 @@ const products = [
     desc: 'Custom web development, e-commerce solutions, and cloud infrastructure for modern businesses.',
     tags: ['Development', 'E-Commerce', 'Cloud'],
     status: 'Active',
-    domain: '/portfolio/web',
+    domain: '/studios/web-studio/services',
     image: 'https://media.base44.com/images/public/69ee1b9c56c5f45aaae16bea/eaa46c217_generated_ddb849ba.png',
   },
   {
