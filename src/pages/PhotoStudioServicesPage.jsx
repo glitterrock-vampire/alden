@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import PHOTO_STUDIO_IMAGES from 'virtual:photo-studio-images';
 
 import Navbar from '@/components/home/Navbar';
 import Footer from '@/components/home/Footer';
@@ -12,6 +13,7 @@ import './PhotoStudioScroll.css';
 const PHOTO_STUDIO_SERVICES = [
   {
     title: 'Portrait',
+    imageFolder: 'portrait',
     scene: 'studio',
     description:
       'Professional headshots and personal portraits that capture personality, presence, and professional identity.',
@@ -20,6 +22,7 @@ const PHOTO_STUDIO_SERVICES = [
   },
   {
     title: 'Event',
+    imageFolder: 'event',
     scene: 'flash',
     description:
       'Event coverage focused on atmosphere, people, movement, and the moments that define the occasion.',
@@ -28,6 +31,7 @@ const PHOTO_STUDIO_SERVICES = [
   },
   {
     title: 'Landscape',
+    imageFolder: 'landscape',
     scene: 'tripod',
     description:
       'Natural landscapes, environments, and places photographed with an emphasis on atmosphere and scale.',
@@ -36,6 +40,7 @@ const PHOTO_STUDIO_SERVICES = [
   },
   {
     title: 'Product',
+    imageFolder: 'product',
     scene: 'turntable',
     description:
       'Product photography designed to give objects clarity, context, and visual presence across digital and print.',
@@ -44,6 +49,7 @@ const PHOTO_STUDIO_SERVICES = [
   },
   {
     title: 'Architecture',
+    imageFolder: 'architecture',
     scene: 'tower',
     description:
       'Architectural photography that studies structure, materials, spatial relationships, and design.',
@@ -52,6 +58,7 @@ const PHOTO_STUDIO_SERVICES = [
   },
   {
     title: 'Commercial',
+    imageFolder: 'commercial',
     scene: 'camera',
     description:
       'Commercial photography for campaigns, advertising, marketing content, and brand storytelling.',
@@ -60,6 +67,7 @@ const PHOTO_STUDIO_SERVICES = [
   },
   {
     title: 'Creative Projects',
+    imageFolder: 'creative-projects',
     scene: 'prism',
     description:
       'Conceptual and experimental photography developed around visual ideas, art direction, and creative exploration.',
@@ -68,6 +76,7 @@ const PHOTO_STUDIO_SERVICES = [
   },
   {
     title: 'Photo Editing',
+    imageFolder: 'photo-editing',
     scene: 'prism',
     description:
       'Professional editing and retouching that refines imagery while preserving the character of the original photograph.',
@@ -76,6 +85,7 @@ const PHOTO_STUDIO_SERVICES = [
   },
   {
     title: 'Photo Sessions',
+    imageFolder: 'photo-sessions',
     scene: 'studio',
     description:
       'Personalized sessions built around the subject, location, mood, and visual direction of the project.',
@@ -86,6 +96,7 @@ const PHOTO_STUDIO_SERVICES = [
 
 const FEATURED_WORK = {
   title: 'Featured Work',
+  imageFolder: 'featured-work',
   heading: 'A visual selection.',
   scene: 'prints',
   description:
@@ -96,6 +107,9 @@ const FEATURED_WORK = {
 
 function Discipline({ item, index, total }) {
   const no = String(index).padStart(2, '0');
+  const images = PHOTO_STUDIO_IMAGES[item.imageFolder] ?? [];
+  const frameCount = images.length || item.imageCount;
+
   return (
     <article className="ps-disc" data-scene={item.scene} aria-labelledby={`disc-${no}`}>
       <div className="ps-disc-head">
@@ -116,14 +130,23 @@ function Discipline({ item, index, total }) {
       </div>
 
       <div className="ps-strip" role="list" aria-label={`${item.title} frames`}>
-        {Array.from({ length: item.imageCount }, (_, i) => {
+        {Array.from({ length: frameCount }, (_, i) => {
           const label = `${item.title} · ${String(i + 1).padStart(2, '0')}`;
           return (
-            <div key={label} className="ps-frame" role="listitem" aria-label={`${label}, photography image to be supplied`}>
-              <span className="photo-studio-image-placeholder" aria-hidden="true">
-                <span className="photo-studio-placeholder-mark">A</span>
-                <span>Image to be supplied</span>
-              </span>
+            <div key={images[i] ?? label} className="ps-frame" role="listitem" aria-label={label}>
+              {images[i] ? (
+                <img
+                  src={`${import.meta.env.BASE_URL}${images[i]}`}
+                  alt={label}
+                  loading="lazy"
+                  decoding="async"
+                />
+              ) : (
+                <span className="photo-studio-image-placeholder" aria-hidden="true">
+                  <span className="photo-studio-placeholder-mark">A</span>
+                  <span>Image to be supplied</span>
+                </span>
+              )}
               <span className="ps-frame-no">{String(i + 1).padStart(2, '0')}</span>
               <span className="ps-frame-cap">{label}</span>
             </div>
